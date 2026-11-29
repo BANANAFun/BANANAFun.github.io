@@ -73,7 +73,10 @@
   /* ---------- API ---------- */
   const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
+  function needSb() { if (MODE === 'supabase' && !sb) throw new Error('Сервис входа не загрузился. Проверьте интернет и обновите страницу'); }
+
   async function signUp({ name, email, password, remember }) {
+    needSb();
     email = (email || '').trim().toLowerCase(); name = (name || '').trim();
     if (!name) throw new Error('Введите имя');
     if (!validEmail(email)) throw new Error('Неверный адрес почты');
@@ -95,6 +98,7 @@
   }
 
   async function signIn({ email, password, remember }) {
+    needSb();
     email = (email || '').trim().toLowerCase();
     if (!validEmail(email)) throw new Error('Неверный адрес почты');
     if (!password) throw new Error('Введите пароль');
@@ -114,6 +118,7 @@
 
   async function signInGoogle() {
     if (MODE !== 'supabase') throw new Error('Вход через Google заработает после подключения Supabase');
+    needSb();
     markRemember(true);
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } });
     if (error) throw new Error(ruError(error.message));
@@ -126,6 +131,7 @@
   }
 
   async function resetPassword(email) {
+    needSb();
     email = (email || '').trim().toLowerCase();
     if (!validEmail(email)) throw new Error('Неверный адрес почты');
     if (MODE !== 'supabase') throw new Error('В демо-режиме восстановление пароля недоступно: аккаунт хранится только в этом браузере');
@@ -167,7 +173,9 @@
       [/password should be at least/i, 'Пароль слишком короткий'],
       [/rate limit|too many/i, 'Слишком много попыток, попробуйте через минуту'],
       [/failed to fetch|network/i, 'Нет связи с сервером, проверьте интернет'],
-      [/provider is not enabled/i, 'Этот способ входа не включён в настройках Supabase']
+      [/provider is not enabled/i, 'Этот способ входа не включён в настройках Supabase'],
+      [/invalid api key|no api key|apikey/i, 'Ошибка настройки сайта: неверный ключ Supabase'],
+      [/signups not allowed/i, 'Регистрация временно закрыта']
     ];
     for (const [re, t] of map) if (re.test(m)) return t;
     return m;
@@ -177,6 +185,7 @@
   const Store = {
     async list(kind) {
       if (!user) return [];
+      needSb();
       if (MODE === 'supabase') {
         let q = sb.from('items').select('*').order('updated_at', { ascending: false });
         if (kind) q = q.eq('kind', kind);

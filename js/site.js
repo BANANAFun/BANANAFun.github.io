@@ -52,7 +52,7 @@
     closeAuth(true);
     mode = mode || 'login';
     const demo = global.Auth.mode === 'local' ? '<div class="demo-note">Демо-режим: аккаунт сохранится только в этом браузере.</div>' : '';
-    const google = global.Auth.mode === 'supabase' ? '<button type="button" class="btn ghost" id="googleBtn">Войти через Google</button><div class="divider">или</div>' : '';
+    const google = global.Auth.mode === 'supabase' && (global.SITE_CONFIG || {}).GOOGLE_LOGIN ? '<button type="button" class="btn ghost" id="googleBtn">Войти через Google</button><div class="divider">или</div>' : '';
     const T = {
       login: { h: 'Вход', sub: reason || 'Рады видеть снова!', body:
         google +
