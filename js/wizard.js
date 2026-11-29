@@ -7,7 +7,7 @@
   const DRAFT = 'sl.wizard.draft';
   let st = { kind: null, answers: {}, pos: 0, done: false, savedId: null };
 
-  const BOTS = [['Claude', 'https://claude.ai/', true], ['ChatGPT', 'https://chatgpt.com/', true], ['DeepSeek', 'https://chat.deepseek.com/'], ['GigaChat', 'https://giga.chat/'], ['Алиса', 'https://alice.yandex.ru/']];
+  const BOTS = [['Claude', 'https://claude.ai/', true], ['ChatGPT', 'https://chatgpt.com/', true], ['Gemini', 'https://gemini.google.com/'], ['DeepSeek', 'https://chat.deepseek.com/']];
 
   function questions() {
     if (!st.kind) return [];
@@ -164,11 +164,24 @@
       '<div class="bots-rec">' + BOTS.filter(b => b[2]).map(b => '<a class="btn primary" href="' + b[1] + '" target="_blank" rel="noopener">Открыть ' + b[0] + ' ↗</a>').join('') + '</div>' +
       '<p class="q-hint" style="margin:14px 0 8px">Также подойдут:</p>' +
       '<div class="bots" style="justify-content:center">' + BOTS.filter(b => !b[2]).map(b => '<a class="btn ghost sm" href="' + b[1] + '" target="_blank" rel="noopener">' + b[0] + '</a>').join('') + '</div>' +
+      fileTip() +
       '<div class="box tip"><b>Совет:</b> проверьте факты по ссылкам на Википедию, которые даст нейросеть. Если ответ оборвался — напишите «продолжи».</div>' +
       '<p style="margin-top:18px"><button class="link" id="backQ">← Вернуться к вопросам</button></p></div>';
     main.querySelector('#copy2').addEventListener('click', copy);
     main.querySelector('#save2').addEventListener('click', save);
     main.querySelector('#backQ').addEventListener('click', () => { st.done = false; st.pos = Math.max(0, questions().length - 1); render(); });
+  }
+
+  function fileTip() {
+    const out = withDefaults().output;
+    if (out !== 'pptx' && out !== 'docx') return '';
+    const ext = out === 'pptx' ? '.pptx' : '.docx';
+    const what = out === 'pptx' ? 'презентацию' : 'документ Word';
+    return '<div class="box tip file-tip"><b>Как получить готовый файл ' + ext + '</b><ol>' +
+      '<li><b>Claude:</b> в настройках включите создание файлов — <i>Settings → Capabilities</i> (Настройки → Возможности). Затем вставьте промпт — Claude создаст ' + what + ' и даст кнопку «Скачать».</li>' +
+      '<li><b>ChatGPT:</b> просто вставьте промпт — он создаст файл и даст ссылку на скачивание.</li>' +
+      '<li>Если пришёл текст вместо файла, напишите: <i>«Сделай из этого файл ' + ext + ' для скачивания»</i>.</li>' +
+      '</ol><span>DeepSeek и Gemini файлы обычно не создают — в них получится только текст.</span></div>';
   }
 
   /* ---------- действия ---------- */
