@@ -7,7 +7,7 @@
   const DRAFT = 'sl.wizard.draft';
   let st = { kind: null, answers: {}, pos: 0, done: false, savedId: null };
 
-  const BOTS = [['DeepSeek', 'https://chat.deepseek.com/'], ['GigaChat', 'https://giga.chat/'], ['Алиса', 'https://alice.yandex.ru/'], ['ChatGPT', 'https://chatgpt.com/'], ['Claude', 'https://claude.ai/']];
+  const BOTS = [['Claude', 'https://claude.ai/', true], ['ChatGPT', 'https://chatgpt.com/', true], ['DeepSeek', 'https://chat.deepseek.com/'], ['GigaChat', 'https://giga.chat/'], ['Алиса', 'https://alice.yandex.ru/']];
 
   function questions() {
     if (!st.kind) return [];
@@ -157,25 +157,18 @@
 
   function renderDone() {
     const main = document.getElementById('wizMain');
-    const isPres = st.kind === 'presentation';
-    const slider = isPres && withDefaults().format === 'slider';
     main.innerHTML = '<div class="progress"><i style="width:100%"></i></div><div class="done-card"><div class="big">🎉</div><h2 class="q-title">Промпт готов!</h2>' +
-      '<p class="q-hint">Скопируйте его и вставьте в любую нейросеть:</p>' +
-      '<div class="cta" style="justify-content:center;margin-bottom:16px"><button class="btn primary lg" id="copy2">Скопировать промпт</button><button class="btn ghost lg" id="save2">Сохранить в кабинет</button></div>' +
-      '<div class="bots" style="justify-content:center">' + BOTS.map(b => '<a class="btn ghost sm" href="' + b[1] + '" target="_blank" rel="noopener">' + b[0] + '</a>').join('') + '</div>' +
-      (slider ? '<div class="box" style="margin-top:22px;text-align:left;background:var(--soft);border-color:transparent;box-shadow:none"><b>Следующий шаг:</b> получите ответ нейросети и вставьте его в генератор — он сразу превратится в презентацию .pptx.<div style="margin-top:12px"><button class="btn primary" id="toGen">Открыть генератор презентаций →</button></div></div>' : '') +
-      '<p style="margin-top:22px"><button class="link" id="backQ">← Вернуться к вопросам</button></p></div>';
+      '<p class="q-hint">Скопируйте его, откройте нейросеть и вставьте промпт в окно чата.</p>' +
+      '<div class="cta" style="justify-content:center;margin-bottom:20px"><button class="btn primary lg" id="copy2">Скопировать промпт</button><button class="btn ghost lg" id="save2">Сохранить в кабинет</button></div>' +
+      '<p class="q-hint" style="margin-bottom:10px"><b>Рекомендуем:</b></p>' +
+      '<div class="bots-rec">' + BOTS.filter(b => b[2]).map(b => '<a class="btn primary" href="' + b[1] + '" target="_blank" rel="noopener">Открыть ' + b[0] + ' ↗</a>').join('') + '</div>' +
+      '<p class="q-hint" style="margin:14px 0 8px">Также подойдут:</p>' +
+      '<div class="bots" style="justify-content:center">' + BOTS.filter(b => !b[2]).map(b => '<a class="btn ghost sm" href="' + b[1] + '" target="_blank" rel="noopener">' + b[0] + '</a>').join('') + '</div>' +
+      '<div class="box tip"><b>Совет:</b> проверьте факты по ссылкам на Википедию, которые даст нейросеть. Если ответ оборвался — напишите «продолжи».</div>' +
+      '<p style="margin-top:18px"><button class="link" id="backQ">← Вернуться к вопросам</button></p></div>';
     main.querySelector('#copy2').addEventListener('click', copy);
     main.querySelector('#save2').addEventListener('click', save);
     main.querySelector('#backQ').addEventListener('click', () => { st.done = false; st.pos = Math.max(0, questions().length - 1); render(); });
-    const tg = main.querySelector('#toGen');
-    if (tg) tg.addEventListener('click', () => {
-      const a = withDefaults();
-      const lvl = { school: 'school', college: 'college', uni: 'uni', master: 'master' }[a.level] || 'uni';
-      const workType = a.purpose === 'defense' ? { 'курсовой работы': 'Защита курсовой работы', 'выпускной квалификационной работы (диплома)': 'Защита дипломной работы', 'отчёта по практике': 'Защита практики', 'индивидуального проекта': 'Проект' }[a.defenseOf] : a.purpose === 'project' ? 'Проект' : 'Презентация';
-      try { localStorage.setItem('sl.handoff', JSON.stringify({ meta: { topic: a.topic, subject: a.subject, workType }, slides: a.slides, level: lvl, extra: a.teacher || '' })); } catch (e) { /* ignore */ }
-      location.href = 'presentation.html';
-    });
   }
 
   /* ---------- действия ---------- */

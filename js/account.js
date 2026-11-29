@@ -3,18 +3,17 @@
   'use strict';
   const root = document.getElementById('accRoot');
   const esc = Site.esc;
-  let tab = 'all';
 
   function gate() {
     root.innerHTML = '<div class="gate box"><div class="big">🔐</div><h2>Войдите в аккаунт</h2>' +
-      '<p>В кабинете хранятся ваши промпты и презентации — их можно открыть с любого устройства.</p>' +
+      '<p>В кабинете хранятся ваши промпты — их можно открыть и скопировать с любого устройства.</p>' +
       '<div class="cta" style="justify-content:center"><button class="btn primary lg" data-auth="login">Войти</button><button class="btn ghost lg" data-auth="signup">Регистрация</button></div></div>';
   }
 
   function render(u) {
     const since = u.created ? new Date(u.created).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     root.innerHTML =
-      '<div class="page-head"><h1>Привет, ' + esc(u.name.split(' ')[0]) + '!</h1><p>Здесь ваши сохранённые работы и настройки аккаунта.</p></div>' +
+      '<div class="page-head"><h1>Привет, ' + esc(u.name.split(' ')[0]) + '!</h1><p>Здесь ваши сохранённые промпты и настройки аккаунта.</p></div>' +
       (Auth.mode === 'local' ? '<div class="demo-note">Демо-режим: аккаунт и данные хранятся только в этом браузере. Чтобы входить с любого устройства, владелец сайта подключает Supabase (см. README).</div>' : '') +
       '<div class="acc">' +
       '<aside class="box profile">' +
@@ -29,9 +28,8 @@
         '<button class="btn danger sm" id="logout">Выйти из аккаунта</button>' +
       '</aside>' +
       '<section id="saved">' +
-        '<div class="row-between" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h2 style="font-size:22px">Сохранённое</h2>' +
-        '<span style="display:flex;gap:8px"><a class="btn ghost sm" href="prompts.html">+ Промпт</a><a class="btn primary sm" href="presentation.html">+ Презентация</a></span></div>' +
-        '<div class="tabs2"><button data-t="all">Все</button><button data-t="prompt">Промпты</button><button data-t="presentation">Презентации</button></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h2 style="font-size:22px">Мои промпты</h2>' +
+        '<a class="btn primary sm" href="prompts.html">+ Новый промпт</a></div>' +
         '<div class="items" id="items"><div class="empty-state">Загрузка…</div></div>' +
       '</section></div>';
 
@@ -50,26 +48,23 @@
       } catch (err) { m.className = 'form-msg err'; m.textContent = err.message; }
     });
     root.querySelector('#logout').addEventListener('click', async () => { await Auth.signOut(); Site.toast('Вы вышли из аккаунта'); });
-    root.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; loadItems(); }));
     loadItems();
   }
 
   async function loadItems() {
-    root.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
     const box = root.querySelector('#items');
     let items;
-    try { items = await Store.list(tab === 'all' ? null : tab); }
+    try { items = await Store.list('prompt'); }
     catch (e) { box.innerHTML = '<div class="empty-state">Не удалось загрузить: ' + esc(e.message) + '</div>'; return; }
     if (!items.length) {
-      box.innerHTML = '<div class="empty-state">Пока ничего нет.<br>Соберите <a href="prompts.html">промпт</a> или создайте <a href="presentation.html">презентацию</a> и нажмите «Сохранить».</div>';
+      box.innerHTML = '<div class="empty-state">Пока ничего нет.<br>Соберите <a href="prompts.html">промпт</a> и нажмите «Сохранить в кабинет».</div>';
       return;
     }
     box.innerHTML = items.map(it => {
-      const isP = it.kind === 'presentation';
       const date = new Date(it.updated_at || it.created_at).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      return '<div class="item"><div class="ic">' + (isP ? '📊' : '💬') + '</div><div class="tx"><b>' + esc(it.title) + '</b><span>' + (isP ? 'Презентация' : 'Промпт') + ' · ' + date + '</span></div>' +
-        '<div class="ac">' + (isP ? '' : '<button class="btn ghost sm" data-copy="' + it.id + '">Копировать</button>') +
-        '<a class="btn ghost sm" href="' + (isP ? 'presentation.html' : 'prompts.html') + '?id=' + encodeURIComponent(it.id) + '">Открыть</a>' +
+      return '<div class="item"><div class="ic">💬</div><div class="tx"><b>' + esc(it.title) + '</b><span>Промпт · ' + date + '</span></div>' +
+        '<div class="ac"><button class="btn ghost sm" data-copy="' + it.id + '">Копировать</button>' +
+        '<a class="btn ghost sm" href="prompts.html?id=' + encodeURIComponent(it.id) + '">Открыть</a>' +
         '<button class="btn danger sm" data-del="' + it.id + '" aria-label="Удалить">Удалить</button></div></div>';
     }).join('');
     box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {

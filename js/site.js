@@ -6,7 +6,7 @@
   const initials = n => (n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 
   /* ---------- шапка ---------- */
-  const NAV = [['index.html', 'Главная', 'home'], ['presentation.html', 'Презентации', 'pres'], ['prompts.html', 'Промпты', 'prompts'], ['account.html', 'Кабинет', 'account']];
+  const NAV = [['index.html', 'Главная', 'home'], ['prompts.html', 'Промпты', 'prompts'], ['account.html', 'Кабинет', 'account']];
   const header = document.createElement('header');
   header.className = 'site-header';
   header.innerHTML = '<div class="container">' +
@@ -38,7 +38,7 @@
     menu = document.createElement('div');
     menu.className = 'menu'; menu.setAttribute('role', 'menu');
     menu.innerHTML = '<div class="who"><b>' + esc(u.name) + '</b>' + esc(u.email) + '</div>' +
-      '<a href="account.html" role="menuitem">Личный кабинет</a><a href="account.html#saved" role="menuitem">Сохранённое</a>' +
+      '<a href="account.html" role="menuitem">Личный кабинет</a><a href="prompts.html" role="menuitem">Новый промпт</a>' +
       '<button type="button" id="logoutBtn" role="menuitem">Выйти</button>';
     header.appendChild(menu);
     menu.querySelector('#logoutBtn').addEventListener('click', async () => { await global.Auth.signOut(); toggleMenu(); toast('Вы вышли из аккаунта'); });
@@ -61,7 +61,7 @@
         '<div class="row-between"><label class="check"><input type="checkbox" name="remember" checked> Запомнить меня</label><button type="button" class="link" data-go="reset">Забыли пароль?</button></div>' +
         '<button class="btn primary lg" type="submit">Войти</button>',
         foot: 'Нет аккаунта? <button type="button" class="link" data-go="signup">Зарегистрироваться</button>' },
-      signup: { h: 'Регистрация', sub: reason || 'Сохраняйте промпты и презентации и открывайте их с любого устройства.', body:
+      signup: { h: 'Регистрация', sub: reason || 'Сохраняйте промпты и открывайте их с любого устройства.', body:
         google +
         '<label class="field">Имя<input name="name" autocomplete="name" required></label>' +
         '<label class="field">Почта<input name="email" type="email" autocomplete="email" required></label>' +
@@ -126,7 +126,7 @@
     const f = document.createElement('footer');
     f.className = 'site-footer';
     f.innerHTML = '<div class="container"><span>© ' + new Date().getFullYear() + ' Слайдер — помощник для учёбы</span>' +
-      '<span><a href="presentation.html">Презентации</a><a href="prompts.html">Промпты</a><a href="account.html">Кабинет</a></span></div>';
+      '<span><a href="index.html#how">Как это работает</a><a href="prompts.html">Промпты</a><a href="account.html">Кабинет</a></span></div>';
     document.body.appendChild(f);
   }
   const toastEl = document.createElement('div');
