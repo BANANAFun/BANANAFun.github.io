@@ -20,3 +20,7 @@ create policy "own items select" on public.items for select using (auth.uid() = 
 create policy "own items insert" on public.items for insert with check (auth.uid() = user_id);
 create policy "own items update" on public.items for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own items delete" on public.items for delete using (auth.uid() = user_id);
+
+-- Доступ к таблице через API для вошедших пользователей (RLS выше пускает каждого только к своим записям).
+grant select, insert, update, delete on public.items to authenticated;
+revoke all on public.items from anon;
