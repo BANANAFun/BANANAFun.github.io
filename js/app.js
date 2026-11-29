@@ -217,10 +217,79 @@
     document.title = prev;
   });
 
-  let tt = 0;
-  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3200); }
+  function toast(msg) { Site.toast(msg); }
+
+  /* ---------- аккаунт: сохранение и открытие ---------- */
+  function snapshot() {
+    const m = meta();
+    return { meta: m, source: $('source').value, theme: state.theme, extra: $('extra').value, level: $('level').value, slides: $('slidesCount').value,
+      toc: $('optToc').checked, end: $('optEnd').checked, numbers: $('optNumbers').checked };
+  }
+  function applySnapshot(d) {
+    META_FIELDS.forEach(f => { if (d.meta && d.meta[f] !== undefined) $(f).value = d.meta[f]; });
+    $('source').value = d.source || '';
+    ['extra', 'level'].forEach(f => { if (d[f] !== undefined) $(f).value = d[f]; });
+    if (d.slides) $('slidesCount').value = d.slides;
+    ['toc', 'end', 'numbers'].forEach(k => { if (d[k] !== undefined) $('opt' + k[0].toUpperCase() + k.slice(1)).checked = d[k]; });
+    if (d.theme) state.theme = d.theme;
+    renderThemes();
+    update();
+  }
+  function setSaved(t) { $('savedState').textContent = t || ''; }
+  function currentId() { try { return sessionStorage.getItem('sl.presId') || ''; } catch (e) { return ''; } }
+  function setCurrentId(id) { try { if (id) sessionStorage.setItem('sl.presId', id); else sessionStorage.removeItem('sl.presId'); } catch (e) { /* ignore */ } }
+
+  $('btnSave').addEventListener('click', async () => {
+    const u = await Site.requireAuth('Войдите, чтобы сохранить презентацию в кабинет.');
+    if (!u) return;
+    const d = snapshot();
+    const title = (state.deck && state.deck.title) || d.meta.topic || 'Презентация без названия';
+    $('btnSave').disabled = true;
+    try {
+      const rec = await Store.save({ id: currentId() || undefined, kind: 'presentation', title, data: d });
+      setCurrentId(rec.id);
+      setSaved('Сохранено в кабинете · ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
+      toast('Презентация сохранена в кабинете');
+    } catch (e) { toast('Не удалось сохранить: ' + e.message); }
+    $('btnSave').disabled = false;
+  });
+  $('btnNew').addEventListener('click', () => {
+    if ($('source').value.trim() && !confirm('Начать новую презентацию? Несохранённый текст пропадёт.')) return;
+    ['topic', 'subject', 'source', 'extra'].forEach(f => { $(f).value = ''; });
+    setCurrentId(''); setSaved('');
+    update();
+    $('topic').focus();
+  });
 
   load();
   renderThemes();
   update();
+
+  // Открыть сохранённую (?id=…) или принять данные из конструктора промптов.
+  (async () => {
+    const id = new URLSearchParams(location.search).get('id');
+    if (id) {
+      await Auth.ready;
+      const u = Auth.user || await Site.requireAuth('Войдите, чтобы открыть сохранённую презентацию.');
+      if (!u) return;
+      try {
+        const rec = await Store.get(id);
+        if (!rec) { toast('Презентация не найдена'); return; }
+        applySnapshot(rec.data); setCurrentId(rec.id); setSaved('Открыто из кабинета');
+        history.replaceState(null, '', location.pathname);
+      } catch (e) { toast('Ошибка: ' + e.message); }
+      return;
+    }
+    let h = null;
+    try { h = JSON.parse(localStorage.getItem('sl.handoff') || 'null'); localStorage.removeItem('sl.handoff'); } catch (e) { h = null; }
+    if (h) {
+      Object.keys(h.meta || {}).forEach(k => { if ($(k) && h.meta[k]) $(k).value = h.meta[k]; });
+      if (h.slides) $('slidesCount').value = h.slides;
+      if (h.level) $('level').value = h.level;
+      if (h.extra) $('extra').value = h.extra;
+      setCurrentId('');
+      update();
+      toast('Данные из анкеты перенесены. Вставьте ответ нейросети в поле «Текст презентации»');
+    }
+  })();
 })();

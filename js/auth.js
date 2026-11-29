@@ -1,0 +1,246 @@
+/* Аккаунты и хранение данных пользователя.
+ * Режим «supabase»: настоящая регистрация, вход, сброс пароля, данные в облаке (таблица items, см. supabase.sql).
+ * Режим «local» (демо): если Supabase не настроен — аккаунты и данные хранятся в localStorage этого браузера.
+ */
+(function (global) {
+  'use strict';
+  const cfg = global.SITE_CONFIG || {};
+  const MODE = cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? 'supabase' : 'local';
+  const SB_SRC = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+  const listeners = [];
+  let user = null, sb = null, readyResolve;
+  const ready = new Promise(r => { readyResolve = r; });
+
+  const ls = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+  };
+  const ss = {
+    get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+  };
+
+  function emit() { listeners.forEach(fn => { try { fn(user); } catch (e) { console.error(e); } }); }
+  function setUser(u) { user = u; emit(); }
+
+  // «Запомнить меня»: если не отмечено — выходим при следующем запуске браузера.
+  function markRemember(remember) {
+    if (remember) ls.del('sl.noremember'); else { ls.set('sl.noremember', 1); ss.set('sl.alive', '1'); }
+  }
+  function sessionExpired() { return ls.get('sl.noremember', 0) && !ss.get('sl.alive'); }
+
+  /* ---------- режим Supabase ---------- */
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Не удалось загрузить Supabase'));
+      document.head.appendChild(s);
+    });
+  }
+  function fromSb(u) {
+    if (!u) return null;
+    const m = u.user_metadata || {};
+    return { id: u.id, email: u.email, name: m.name || m.full_name || (u.email || '').split('@')[0], created: u.created_at };
+  }
+  async function initSupabase() {
+    await loadScript(SB_SRC);
+    sb = global.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    const { data } = await sb.auth.getSession();
+    if (data.session && sessionExpired()) { await sb.auth.signOut(); user = null; } else user = fromSb(data.session && data.session.user);
+    sb.auth.onAuthStateChange((ev, session) => {
+      setUser(fromSb(session && session.user));
+      if (ev === 'PASSWORD_RECOVERY' && global.Site) global.Site.openAuth('newpass');
+    });
+  }
+
+  /* ---------- демо-режим ---------- */
+  async function hash(password, salt) {
+    const enc = new TextEncoder();
+    if (!(global.crypto && crypto.subtle)) return btoa(unescape(encodeURIComponent(salt + password)));
+    const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 120000, hash: 'SHA-256' }, key, 256);
+    return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  function rnd() { return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join(''); }
+  function initLocal() {
+    const sess = ls.get('sl.session', null);
+    if (sess && sessionExpired()) { ls.del('sl.session'); return; }
+    const users = ls.get('sl.users', {});
+    if (sess && users[sess.email]) user = publicLocal(sess.email, users[sess.email]);
+  }
+  function publicLocal(email, u) { return { id: u.id, email, name: u.name, created: u.created }; }
+
+  /* ---------- API ---------- */
+  const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+  async function signUp({ name, email, password, remember }) {
+    email = (email || '').trim().toLowerCase(); name = (name || '').trim();
+    if (!name) throw new Error('Введите имя');
+    if (!validEmail(email)) throw new Error('Неверный адрес почты');
+    if ((password || '').length < 8) throw new Error('Пароль — минимум 8 символов');
+    markRemember(remember !== false);
+    if (MODE === 'supabase') {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: location.origin + location.pathname } });
+      if (error) throw new Error(ruError(error.message));
+      if (!data.session) return { confirm: true };
+      return { user: fromSb(data.user) };
+    }
+    const users = ls.get('sl.users', {});
+    if (users[email]) throw new Error('Такой аккаунт уже есть — войдите');
+    const salt = rnd();
+    users[email] = { id: 'local-' + rnd(), name, salt, hash: await hash(password, salt), created: new Date().toISOString() };
+    ls.set('sl.users', users); ls.set('sl.session', { email });
+    setUser(publicLocal(email, users[email]));
+    return { user };
+  }
+
+  async function signIn({ email, password, remember }) {
+    email = (email || '').trim().toLowerCase();
+    if (!validEmail(email)) throw new Error('Неверный адрес почты');
+    if (!password) throw new Error('Введите пароль');
+    markRemember(remember !== false);
+    if (MODE === 'supabase') {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw new Error(ruError(error.message));
+      return { user };
+    }
+    const users = ls.get('sl.users', {});
+    const u = users[email];
+    if (!u || (await hash(password, u.salt)) !== u.hash) throw new Error('Неверная почта или пароль');
+    ls.set('sl.session', { email });
+    setUser(publicLocal(email, u));
+    return { user };
+  }
+
+  async function signInGoogle() {
+    if (MODE !== 'supabase') throw new Error('Вход через Google заработает после подключения Supabase');
+    markRemember(true);
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } });
+    if (error) throw new Error(ruError(error.message));
+  }
+
+  async function signOut() {
+    if (MODE === 'supabase') await sb.auth.signOut(); else ls.del('sl.session');
+    ls.del('sl.noremember');
+    setUser(null);
+  }
+
+  async function resetPassword(email) {
+    email = (email || '').trim().toLowerCase();
+    if (!validEmail(email)) throw new Error('Неверный адрес почты');
+    if (MODE !== 'supabase') throw new Error('В демо-режиме восстановление пароля недоступно: аккаунт хранится только в этом браузере');
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'account.html' });
+    if (error) throw new Error(ruError(error.message));
+  }
+
+  async function updateProfile({ name }) {
+    if (!user) throw new Error('Нужно войти');
+    name = (name || '').trim(); if (!name) throw new Error('Введите имя');
+    if (MODE === 'supabase') {
+      const { data, error } = await sb.auth.updateUser({ data: { name } });
+      if (error) throw new Error(ruError(error.message));
+      setUser(fromSb(data.user));
+    } else {
+      const users = ls.get('sl.users', {}); users[user.email].name = name; ls.set('sl.users', users);
+      setUser(publicLocal(user.email, users[user.email]));
+    }
+  }
+
+  async function changePassword({ current, next }) {
+    if (!user) throw new Error('Нужно войти');
+    if ((next || '').length < 8) throw new Error('Новый пароль — минимум 8 символов');
+    if (MODE === 'supabase') {
+      const { error } = await sb.auth.updateUser({ password: next });
+      if (error) throw new Error(ruError(error.message));
+      return;
+    }
+    const users = ls.get('sl.users', {}); const u = users[user.email];
+    if ((await hash(current || '', u.salt)) !== u.hash) throw new Error('Текущий пароль неверный');
+    u.salt = rnd(); u.hash = await hash(next, u.salt); ls.set('sl.users', users);
+  }
+
+  function ruError(m) {
+    const map = [
+      [/invalid login credentials/i, 'Неверная почта или пароль'],
+      [/email not confirmed/i, 'Подтвердите почту — мы отправили письмо со ссылкой'],
+      [/already registered|already exists/i, 'Такой аккаунт уже есть — войдите'],
+      [/password should be at least/i, 'Пароль слишком короткий'],
+      [/rate limit|too many/i, 'Слишком много попыток, попробуйте через минуту'],
+      [/failed to fetch|network/i, 'Нет связи с сервером, проверьте интернет'],
+      [/provider is not enabled/i, 'Этот способ входа не включён в настройках Supabase']
+    ];
+    for (const [re, t] of map) if (re.test(m)) return t;
+    return m;
+  }
+
+  /* ---------- данные пользователя (сохранённые промпты и презентации) ---------- */
+  const Store = {
+    async list(kind) {
+      if (!user) return [];
+      if (MODE === 'supabase') {
+        let q = sb.from('items').select('*').order('updated_at', { ascending: false });
+        if (kind) q = q.eq('kind', kind);
+        const { data, error } = await q;
+        if (error) throw new Error(ruError(error.message));
+        return data;
+      }
+      const all = ls.get('sl.items.' + user.id, []);
+      return all.filter(i => !kind || i.kind === kind).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+    },
+    async get(id) {
+      if (!user) return null;
+      if (MODE === 'supabase') {
+        const { data, error } = await sb.from('items').select('*').eq('id', id).maybeSingle();
+        if (error) throw new Error(ruError(error.message));
+        return data;
+      }
+      return ls.get('sl.items.' + user.id, []).find(i => i.id === id) || null;
+    },
+    async save(item) {
+      if (!user) throw new Error('Войдите, чтобы сохранять');
+      const now = new Date().toISOString();
+      if (MODE === 'supabase') {
+        const row = { kind: item.kind, title: item.title, data: item.data, updated_at: now, user_id: user.id };
+        const q = item.id ? sb.from('items').update(row).eq('id', item.id).select().single() : sb.from('items').insert(row).select().single();
+        const { data, error } = await q;
+        if (error) throw new Error(ruError(error.message));
+        return data;
+      }
+      const key = 'sl.items.' + user.id;
+      const all = ls.get(key, []);
+      let rec = item.id && all.find(i => i.id === item.id);
+      if (rec) Object.assign(rec, { title: item.title, data: item.data, updated_at: now });
+      else { rec = { id: rnd(), kind: item.kind, title: item.title, data: item.data, created_at: now, updated_at: now }; all.push(rec); }
+      ls.set(key, all);
+      return rec;
+    },
+    async remove(id) {
+      if (!user) return;
+      if (MODE === 'supabase') {
+        const { error } = await sb.from('items').delete().eq('id', id);
+        if (error) throw new Error(ruError(error.message));
+        return;
+      }
+      const key = 'sl.items.' + user.id;
+      ls.set(key, ls.get(key, []).filter(i => i.id !== id));
+    }
+  };
+
+  (async () => {
+    try { if (MODE === 'supabase') await initSupabase(); else initLocal(); }
+    catch (e) { console.error(e); }
+    readyResolve(); emit();
+  })();
+
+  global.Auth = {
+    mode: MODE, ready,
+    get user() { return user; },
+    onChange(fn) { listeners.push(fn); },
+    signUp, signIn, signInGoogle, signOut, resetPassword, updateProfile, changePassword,
+    async setNewPassword(p) {
+      if ((p || '').length < 8) throw new Error('Пароль — минимум 8 символов');
+      const { error } = await sb.auth.updateUser({ password: p }); if (error) throw new Error(ruError(error.message));
+    }
+  };
+  global.Store = Store;
+})(window);

@@ -1,0 +1,142 @@
+/* Общие части всех страниц: шапка с навигацией и меню пользователя, окно входа/регистрации, подвал, уведомления. */
+(function (global) {
+  'use strict';
+  const page = document.body.dataset.page || '';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const initials = n => (n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+
+  /* ---------- шапка ---------- */
+  const NAV = [['index.html', 'Главная', 'home'], ['presentation.html', 'Презентации', 'pres'], ['prompts.html', 'Промпты', 'prompts'], ['account.html', 'Кабинет', 'account']];
+  const header = document.createElement('header');
+  header.className = 'site-header';
+  header.innerHTML = '<div class="container">' +
+    '<a class="logo-link" href="index.html"><span class="logo-mark" aria-hidden="true"></span>Слайдер</a>' +
+    '<nav class="nav" id="siteNav">' + NAV.map(n => '<a href="' + n[0] + '"' + (n[2] === page ? ' class="on" aria-current="page"' : '') + '>' + n[1] + '</a>').join('') + '</nav>' +
+    '<div class="header-right" id="headerRight"></div>' +
+    '<button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>' +
+    '</div>';
+  document.body.prepend(header);
+  document.getElementById('burger').addEventListener('click', e => {
+    const nav = document.getElementById('siteNav');
+    nav.classList.toggle('open');
+    e.currentTarget.setAttribute('aria-expanded', String(nav.classList.contains('open')));
+  });
+
+  function renderUser(u) {
+    const box = document.getElementById('headerRight');
+    if (!u) {
+      box.innerHTML = '<button class="btn ghost sm" data-auth="login">Войти</button><button class="btn primary sm" data-auth="signup">Регистрация</button>';
+      return;
+    }
+    box.innerHTML = '<button class="user-btn" id="userBtn" aria-haspopup="true" aria-expanded="false"><span class="ava">' + esc(initials(u.name)) + '</span><span class="nm">' + esc(u.name) + '</span></button>';
+    document.getElementById('userBtn').addEventListener('click', e => { e.stopPropagation(); toggleMenu(); });
+  }
+  let menu = null;
+  function toggleMenu(force) {
+    if (menu && force !== true) { menu.remove(); menu = null; return; }
+    const u = global.Auth.user; if (!u) return;
+    menu = document.createElement('div');
+    menu.className = 'menu'; menu.setAttribute('role', 'menu');
+    menu.innerHTML = '<div class="who"><b>' + esc(u.name) + '</b>' + esc(u.email) + '</div>' +
+      '<a href="account.html" role="menuitem">Личный кабинет</a><a href="account.html#saved" role="menuitem">Сохранённое</a>' +
+      '<button type="button" id="logoutBtn" role="menuitem">Выйти</button>';
+    header.appendChild(menu);
+    menu.querySelector('#logoutBtn').addEventListener('click', async () => { await global.Auth.signOut(); toggleMenu(); toast('Вы вышли из аккаунта'); });
+  }
+  document.addEventListener('click', e => { if (menu && !menu.contains(e.target)) { menu.remove(); menu = null; } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-auth]'); if (b) { e.preventDefault(); openAuth(b.dataset.auth); } });
+
+  /* ---------- окно входа / регистрации ---------- */
+  let modal = null, pending = null;
+  function openAuth(mode, reason) {
+    closeAuth(true);
+    mode = mode || 'login';
+    const demo = global.Auth.mode === 'local' ? '<div class="demo-note">Демо-режим: аккаунт сохранится только в этом браузере.</div>' : '';
+    const google = global.Auth.mode === 'supabase' ? '<button type="button" class="btn ghost" id="googleBtn">Войти через Google</button><div class="divider">или</div>' : '';
+    const T = {
+      login: { h: 'Вход', sub: reason || 'Рады видеть снова!', body:
+        google +
+        '<label class="field">Почта<input name="email" type="email" autocomplete="email" required></label>' +
+        '<label class="field">Пароль<input name="password" type="password" autocomplete="current-password" required></label>' +
+        '<div class="row-between"><label class="check"><input type="checkbox" name="remember" checked> Запомнить меня</label><button type="button" class="link" data-go="reset">Забыли пароль?</button></div>' +
+        '<button class="btn primary lg" type="submit">Войти</button>',
+        foot: 'Нет аккаунта? <button type="button" class="link" data-go="signup">Зарегистрироваться</button>' },
+      signup: { h: 'Регистрация', sub: reason || 'Сохраняйте промпты и презентации и открывайте их с любого устройства.', body:
+        google +
+        '<label class="field">Имя<input name="name" autocomplete="name" required></label>' +
+        '<label class="field">Почта<input name="email" type="email" autocomplete="email" required></label>' +
+        '<label class="field">Пароль<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Минимум 8 символов"></label>' +
+        '<label class="check"><input type="checkbox" name="remember" checked> Запомнить меня</label>' +
+        '<button class="btn primary lg" type="submit">Создать аккаунт</button>',
+        foot: 'Уже есть аккаунт? <button type="button" class="link" data-go="login">Войти</button>' },
+      reset: { h: 'Восстановление пароля', sub: 'Пришлём на почту ссылку для смены пароля.', body:
+        '<label class="field">Почта<input name="email" type="email" autocomplete="email" required></label>' +
+        '<button class="btn primary lg" type="submit">Отправить ссылку</button>',
+        foot: '<button type="button" class="link" data-go="login">Назад ко входу</button>' },
+      newpass: { h: 'Новый пароль', sub: 'Придумайте новый пароль для аккаунта.', body:
+        '<label class="field">Новый пароль<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>' +
+        '<button class="btn primary lg" type="submit">Сохранить</button>', foot: '' }
+    }[mode];
+    modal = document.createElement('div');
+    modal.className = 'modal-back';
+    modal.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="x" type="button" aria-label="Закрыть">×</button>' +
+      '<h2 id="authTitle">' + T.h + '</h2><p class="sub">' + esc(T.sub) + '</p>' + (mode !== 'newpass' ? demo : '') +
+      '<form novalidate>' + T.body + '<div class="form-msg" role="alert"></div></form>' +
+      (T.foot ? '<div class="switch">' + T.foot + '</div>' : '') + '</div>';
+    document.body.appendChild(modal);
+    const form = modal.querySelector('form'), msg = modal.querySelector('.form-msg');
+    setTimeout(() => { const f = form.querySelector('input'); if (f) f.focus(); }, 30);
+    modal.addEventListener('mousedown', e => { if (e.target === modal) closeAuth(); });
+    modal.querySelector('.x').addEventListener('click', () => closeAuth());
+    modal.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { const p = pending; pending = null; openAuth(b.dataset.go); pending = p; }));
+    const g = modal.querySelector('#googleBtn');
+    if (g) g.addEventListener('click', async () => { try { await global.Auth.signInGoogle(); } catch (e) { msg.className = 'form-msg err'; msg.textContent = e.message; } });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = form.querySelector('[type=submit]');
+      const d = Object.fromEntries(new FormData(form));
+      d.remember = !!form.querySelector('[name=remember]') && form.querySelector('[name=remember]').checked;
+      msg.className = 'form-msg'; msg.textContent = ''; btn.disabled = true;
+      try {
+        if (mode === 'login') { await global.Auth.signIn(d); toast('Вы вошли в аккаунт'); closeAuth(); }
+        else if (mode === 'signup') {
+          const r = await global.Auth.signUp(d);
+          if (r.confirm) { msg.className = 'form-msg ok'; msg.textContent = 'Почти готово! Откройте письмо и подтвердите почту.'; btn.disabled = false; return; }
+          toast('Аккаунт создан. Добро пожаловать!'); closeAuth();
+        } else if (mode === 'reset') { await global.Auth.resetPassword(d.email); msg.className = 'form-msg ok'; msg.textContent = 'Письмо отправлено. Проверьте почту.'; }
+        else if (mode === 'newpass') { await global.Auth.setNewPassword(d.password); toast('Пароль изменён'); closeAuth(); }
+      } catch (err) { msg.className = 'form-msg err'; msg.textContent = err.message; }
+      btn.disabled = false;
+    });
+  }
+  function closeAuth(silent) {
+    if (modal) { modal.remove(); modal = null; }
+    if (!silent && pending) { const p = pending; pending = null; p(global.Auth.user); }
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (modal) closeAuth(); if (menu) { menu.remove(); menu = null; } } });
+
+  // Требует вход: открывает окно и ждёт результата. Возвращает пользователя или null.
+  function requireAuth(reason) {
+    if (global.Auth.user) return Promise.resolve(global.Auth.user);
+    return new Promise(res => { openAuth('login', reason); pending = res; });
+  }
+
+  /* ---------- подвал и уведомления ---------- */
+  if (!document.body.dataset.nofooter) {
+    const f = document.createElement('footer');
+    f.className = 'site-footer';
+    f.innerHTML = '<div class="container"><span>© ' + new Date().getFullYear() + ' Слайдер — помощник для учёбы</span>' +
+      '<span><a href="presentation.html">Презентации</a><a href="prompts.html">Промпты</a><a href="account.html">Кабинет</a></span></div>';
+    document.body.appendChild(f);
+  }
+  const toastEl = document.createElement('div');
+  toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
+  document.body.appendChild(toastEl);
+  let tt = 0;
+  function toast(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 3200); }
+
+  renderUser(global.Auth.user);
+  global.Auth.onChange(u => { renderUser(u); if (menu) { menu.remove(); menu = null; } if (u && modal && pending) closeAuth(); });
+
+  global.Site = { toast, openAuth, requireAuth, esc, initials };
+})(window);
