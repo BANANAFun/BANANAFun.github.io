@@ -2,209 +2,174 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FrayFun — анархия сервер Minecraft Java 1.21.11</title>
-<meta name="description" content="FrayFun: анархия-сервер Minecraft Java 1.21.11. IP: frayfun.mysrv.us. Без лицензии, с регистрацией, случайный телепорт, мир от -1500 до 1500 (3000×3000), правила сервера.">
-<meta name="keywords" content="FrayFun, FrayFun сервер, анархия майнкрафт, сервер Minecraft, frayfun.mysrv.us">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9B%8F%EF%B8%8F%3C/text%3E%3C/svg%3E">
-<link rel="canonical" href="https://bananafun.github.io/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="FrayFun — анархия в Minecraft">
-<meta property="og:description" content="Анархия-сервер Minecraft Java 1.21.11. IP: frayfun.mysrv.us">
-<meta property="og:url" content="https://bananafun.github.io/">
-<meta name="theme-color" content="#08050f">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add("js")</script>
-<style>
-:root{--bg:#08050f;--panel:#130c22;--v:#a855f7;--v2:#d8b4fe;--ink:#f1eaff;--mute:#a99bc4;--line:rgba(168,85,247,.35);
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth;background:var(--bg)}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(900px 500px at 50% -10%,rgba(168,85,247,.22),transparent 70%),var(--bg);color:var(--ink);font-family:"Rubik",system-ui,sans-serif;line-height:1.6}
-#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:56px 20px 64px}
-h1{font:800 clamp(3rem,16vw,5.6rem)/.95 "Unbounded",sans-serif;margin:0 0 18px;text-shadow:0 0 18px rgba(168,85,247,.9),0 0 50px rgba(168,85,247,.5);animation:pulse 4s ease-in-out infinite}
-h1 span{color:var(--v2)}
-@keyframes pulse{50%{text-shadow:0 0 10px rgba(168,85,247,.7),0 0 30px rgba(168,85,247,.35)}}
-h2{font:600 1.35rem/1.2 "Unbounded",sans-serif;margin:52px 0 14px;text-shadow:0 0 14px rgba(168,85,247,.5)}
-p{margin:0 0 12px;max-width:54ch}
-.lead{font-size:1.1rem;color:var(--mute)}
-.box{display:flex;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 0 24px rgba(168,85,247,.15)}
-.ip{margin-top:26px;max-width:480px}
-.ip code{flex:1;padding:15px 18px;font:600 1.05rem "Rubik",monospace;align-self:center;overflow-wrap:anywhere}
-.btn{border:0;background:linear-gradient(135deg,#9333ea,#c084fc);color:#fff;font:600 1rem "Rubik",sans-serif;padding:0 22px;min-height:52px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;transition:filter .2s,box-shadow .2s}
-.btn:hover{filter:brightness(1.15);box-shadow:0 0 22px rgba(168,85,247,.8)}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--v2);outline-offset:3px}
-.note{font-size:.9rem;color:var(--mute);margin-top:8px;min-height:1.4em}
-ol{padding-left:1.3rem;margin:0}li{margin-bottom:10px}
-.cmd{font-family:monospace;background:rgba(168,85,247,.15);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
-.term{display:flex;gap:4px;padding:4px;background:rgba(168,85,247,.12);border-radius:14px;margin:14px 0}
-.term button{flex:1;border:0;background:transparent;color:var(--mute);font:500 .95rem "Rubik",sans-serif;padding:11px 6px;border-radius:10px;cursor:pointer;transition:.2s}
-.term button.on{background:linear-gradient(135deg,#9333ea,#c084fc);color:#fff;box-shadow:0 0 18px rgba(168,85,247,.6)}
-.ranks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rank{--h:270;--mx:50%;--my:50%;position:relative;overflow:hidden;text-align:left;display:flex;flex-direction:column;gap:4px;padding:16px;color:var(--ink);font:inherit;cursor:pointer;background:var(--panel);border:1px solid hsl(var(--h) 80% 60%/.35);border-radius:16px;transition:transform .2s,box-shadow .2s,border-color .2s}
-.rank::before{content:"";position:absolute;inset:0;background:radial-gradient(160px circle at var(--mx) var(--my),hsl(var(--h) 90% 65%/.35),transparent 70%);opacity:0;transition:opacity .25s}
-.rank:hover,.rank.on{transform:translateY(-3px);border-color:hsl(var(--h) 90% 70%);box-shadow:0 0 26px hsl(var(--h) 90% 60%/.55)}
-.rank:hover::before,.rank.on::before{opacity:1}
-.rank b,.rank span{position:relative}
-.rank b{font:600 1rem "Unbounded",sans-serif;text-shadow:0 0 10px hsl(var(--h) 90% 65%/.8)}
-.rank span{font-size:1.35rem;font-weight:600;font-variant-numeric:tabular-nums}
-.rank:last-child{grid-column:1/-1}
-.gen{margin-top:16px;display:grid;gap:10px}
-.gen label{font-size:.9rem;color:var(--mute)}
-.gen input{width:100%;padding:13px 16px;font:500 1rem "Rubik",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px}
-.gen .out{display:flex;gap:8px;align-items:stretch}
-.gen code{flex:1;padding:13px 16px;border-radius:12px;background:rgba(168,85,247,.12);border:1px dashed var(--line);overflow-wrap:anywhere;font-weight:600}
-.gen .btn{border-radius:12px}
-.don{margin-top:14px}
-.don>div{flex:1;padding:14px 18px;min-width:0}
-.don strong{display:block}
-.don code{display:block;font:600 .95rem/1.3 "Rubik",monospace;overflow-wrap:anywhere;margin:4px 0}
-.don small{color:var(--mute);font-size:.82rem}
-.acc{display:grid;gap:10px;margin-top:14px}
-.acc details{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:box-shadow .25s,border-color .25s}
-.acc details:hover{border-color:rgba(168,85,247,.7)}
-.acc details[open]{border-color:var(--v);box-shadow:0 0 26px rgba(168,85,247,.35)}
-.acc summary{list-style:none;display:flex;align-items:center;gap:12px;padding:18px 20px;cursor:pointer}
-.acc summary::-webkit-details-marker{display:none}
-.acc summary:focus-visible{outline:2px solid var(--v2);outline-offset:-2px;border-radius:16px}
-.acc summary b{flex:1;font:600 .98rem/1.3 "Unbounded",sans-serif}
-.acc summary small{color:var(--mute);font-size:.85rem}
-.acc summary small::before{content:"Развернуть"}
-.acc details[open] summary small::before{content:"Свернуть"}
-.acc summary i{width:9px;height:9px;border-right:2px solid var(--v2);border-bottom:2px solid var(--v2);transform:rotate(45deg) translateY(-2px);transition:transform .25s}
-.acc details[open] summary i{transform:rotate(-135deg) translateY(-2px)}
-.acc .body{padding:0 20px 18px;animation:opn .35s ease}
-@keyframes opn{from{opacity:0;transform:translateY(-6px)}}
-.rl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.rl li{display:grid;grid-template-columns:2.8em 1fr;gap:6px}
-.rl span{color:var(--v2);font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 0 10px rgba(168,85,247,.7)}
-.rl p{margin:0}
-footer{color:var(--mute);font-size:.85rem;margin-top:44px;padding-top:18px;border-top:1px solid var(--line)}
-.js .rv{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
-.js .rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){h1{animation:none}.acc .body{animation:none}.js .rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
-@media (min-width:640px){.ranks{grid-template-columns:repeat(4,1fr)}.rank:last-child{grid-column:auto}}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слайдер — генератор презентаций для учёбы</title>
+<meta name="description" content="Бесплатный генератор учебных презентаций: тема → готовый .pptx с титульным листом, текстом выступления и списком литературы. Работает с любым чат-ботом.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='10' width='56' height='38' rx='6' fill='%233b5bdb'/%3E%3Crect x='12' y='19' width='26' height='5' rx='2' fill='%23fff'/%3E%3Crect x='12' y='29' width='38' height='3' rx='1.5' fill='%23fff' opacity='.7'/%3E%3Crect x='12' y='36' width='30' height='3' rx='1.5' fill='%23fff' opacity='.7'/%3E%3Crect x='29' y='48' width='6' height='8' fill='%233b5bdb'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="fx" aria-hidden="true"></canvas>
-<main>
-<h1>Fray<span>Fun</span></h1>
-<p class="lead">Анархия на Minecraft Java 1.21.11. Заходи, выживай, строй что хочешь.</p>
-<div class="box ip"><code id="ip">frayfun.mysrv.us</code><button class="btn" type="button" data-copy="ip">Копировать</button></div>
-<p class="note" id="status" role="status"></p>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><b>Слайдер</b><span class="tag">генератор учебных презентаций</span></div>
+  <div class="top-actions">
+    <button class="btn ghost" id="btnExample" type="button">Пример</button>
+    <button class="btn ghost" id="btnPrint" type="button" title="Сохранить как PDF через печать">PDF</button>
+    <button class="btn primary" id="btnPptx" type="button">Скачать .pptx</button>
+  </div>
+</header>
 
-<section class="rv"><h2>Как зайти</h2>
-<ol>
-<li>Открой Minecraft Java Edition версии 1.21.11.</li>
-<li>Сетевая игра → Добавить сервер → вставь адрес выше.</li>
-<li>В игре напиши <span class="cmd">/register пароль пароль</span>. В следующий раз заходи через <span class="cmd">/login пароль</span>.</li>
-</ol></section>
+<main class="layout">
+  <section class="panel" aria-label="Настройки">
+    <details class="step" open>
+      <summary><span class="num">1</span>Тема и титульный лист</summary>
+      <div class="grid">
+        <label class="full">Тема презентации
+          <input id="topic" placeholder="Например: Влияние цифровизации на рынок труда">
+        </label>
+        <label>Тип работы
+          <select id="workType">
+            <option>Презентация</option>
+            <option>Доклад</option>
+            <option>Проект</option>
+            <option>Защита курсовой работы</option>
+            <option>Защита дипломной работы</option>
+            <option>Защита реферата</option>
+            <option>Защита практики</option>
+          </select>
+        </label>
+        <label>Дисциплина
+          <input id="subject" placeholder="Экономика">
+        </label>
+        <label class="full">Учебное заведение
+          <input id="institution" placeholder="Название вуза, колледжа или школы">
+        </label>
+        <label>ФИО студента
+          <input id="student" placeholder="Иванов И. И.">
+        </label>
+        <label>Группа / класс
+          <input id="group" placeholder="ЭК-21">
+        </label>
+        <label>Преподаватель
+          <input id="teacher" placeholder="Петрова А. С.">
+        </label>
+        <label class="pair">
+          <span>Город и год</span>
+          <span class="row"><input id="city" placeholder="Москва"><input id="year" inputmode="numeric" class="year"></span>
+        </label>
+      </div>
+    </details>
 
-<section class="rv"><h2>Команды</h2>
-<p><span class="cmd">/rtp</span> или <span class="cmd">/world</span>: телепорт в случайную точку мира. <span class="cmd">/lobby</span>: вернуться в лобби.</p>
-<p>Мир ограничен: от −1500 до 1500 по X и Z (3000 × 3000 блоков).</p></section>
+    <details class="step" open>
+      <summary><span class="num">2</span>Содержание</summary>
+      <div class="grid">
+        <label>Слайдов с содержанием
+          <input id="slidesCount" type="number" min="5" max="25" value="10">
+        </label>
+        <label>Уровень
+          <select id="level">
+            <option value="school">Школа</option>
+            <option value="college">Колледж</option>
+            <option value="uni" selected>Вуз (бакалавриат)</option>
+            <option value="master">Магистратура</option>
+          </select>
+        </label>
+        <label class="full">Требования из задания <span class="opt">(необязательно)</span>
+          <textarea id="extra" rows="2" placeholder="Например: обязательно рассмотреть опыт России и Китая, 3 главы, привести статистику за 2020–2025 гг."></textarea>
+        </label>
+      </div>
 
-<section class="rv" id="rules"><h2>Правила сервера</h2>
-<p>Начало игры означает согласие с этими правилами. Нажми на раздел, чтобы открыть.</p>
-<div class="acc">
-<details><summary><b>1. Общие положения</b><small></small><i></i></summary><div class="body"><ul class="rl"><li><span>1.1</span><p>Настоящий документ является официальным Пользовательским соглашением (Офертой) проекта FrayFun.</p></li><li><span>1.2</span><p>Незнание правил не освобождает от ответственности. Начало игры означает полное согласие с данным сводом правил.</p></li><li><span>1.3</span><p>Администрация вправе изменять правила в одностороннем порядке без предварительного уведомления.</p></li><li><span>1.4</span><p>Администрация не несёт ответственности за ценности, утерянные в ходе игрового процесса или технических сбоев.</p></li></ul></div></details>
-<details><summary><b>2. Учётные записи</b><small></small><i></i></summary><div class="body"><ul class="rl"><li><span>2.1</span><p>Пользователь несёт полную ответственность за сохранность и все действия, совершённые с его аккаунта.</p></li><li><span>2.2</span><p>Запрещены передача, покупка, продажа или попытка взлома чужих учётных записей.</p></li><li><span>2.3</span><p>Запрещено иметь более 2 активных аккаунтов. Обход блокировок с помощью твинков строго запрещён.</p></li></ul></div></details>
-<details><summary><b>3. Регламент чата</b><small></small><i></i></summary><div class="body"><ul class="rl"><li><span>3.1</span><p>Запрещены спам, флуд, капс и массовая рассылка одинаковых сообщений.</p></li><li><span>3.2</span><p>Запрещено разжигание межнациональной, расовой, религиозной или политической розни.</p></li><li><span>3.3</span><p>Запрещена реклама сторонних серверов, коммерческих и посторонних ресурсов.</p></li><li><span>3.4</span><p>Запрещены доксинг, деанон, угрозы расправой в реальной жизни и публикация чужих личных данных.</p></li></ul></div></details>
-<details><summary><b>4. Запрещённое ПО и читы</b><small></small><i></i></summary><div class="body"><ul class="rl"><li><span>4.1</span><p>Запрещено использование любого софта и читов, дающих преимущество (KillAura, Fly, X-Ray, Auto-Totem и др.).</p></li><li><span>4.2</span><p>Запрещена автоматизация игрового процесса ботами, скриптами и автокликерами.</p></li><li><span>4.3</span><p>Наличие и хранение чит-софта на устройстве при проверке приравнивается к его использованию.</p></li></ul></div></details>
-<details><summary><b>5. Проверка на стороннее ПО</b><small></small><i></i></summary><div class="body"><ul class="rl"><li><span>5.1</span><p>Модератор вправе вызвать любого игрока на проверку при наличии подозрений.</p></li><li><span>5.2</span><p>Выход из игры, уклонение, игнорирование или затягивание времени проверки (более 5 минут) расценивается как факт вины.</p></li><li><span>5.3</span><p>Запрещено удаление файлов, очистка корзины или запуск программ во время проверки.</p></li></ul></div></details>
-<details><summary><b>6. Баги и лаги</b><small></small><i></i></summary><div class="body"><ul class="rl"><li><span>6.1</span><p>Запрещено использование уязвимостей (багов) игры или плагинов для дюпа предметов и игровой валюты.</p></li><li><span>6.2</span><p>Пользователь обязан незамедлительно уведомить администрацию об обнаруженных критических багах.</p></li><li><span>6.3</span><p>Запрещены действия, направленные на искусственное снижение производительности (TPS) сервера.</p></li></ul></div></details>
-<details><summary><b>7. Коммерция и RMT</b><small></small><i></i></summary><div class="body"><ul class="rl"><li><span>7.1</span><p>Продажа или покупка любых игровых ценностей за реальные деньги вне официального магазина FrayFun строго запрещена.</p></li><li><span>7.2</span><p>Попытка совершения RMT-сделки приравнивается к её фактическому совершению.</p></li></ul></div></details>
-<details><summary><b>8. Режим «Анархия»</b><small></small><i></i></summary><div class="body"><ul class="rl"><li><span>8.1</span><p>Гриферство, убийства игроков, изъятие незаприваченного имущества и обман при торговле являются частью игрового режима.</p></li></ul></div></details>
-<details><summary><b>9. Платные услуги</b><small></small><i></i></summary><div class="body"><ul class="rl"><li><span>9.1</span><p>Все финансовые транзакции на сайте являются добровольными пожертвованиями на развитие проекта.</p></li><li><span>9.2</span><p>Возврат денежных средств за приобретённые виртуальные услуги не предусмотрен.</p></li><li><span>9.3</span><p>Нарушение правил и последующая блокировка аккаунта не являются основанием для возврата средств.</p></li></ul></div></details>
-<details><summary><b>10. Зона лобби</b><small></small><i></i></summary><div class="body"><ul class="rl"><li><span>10.1</span><p>Запрещён намеренный обход установленных барьеров зоны лобби.</p></li><li><span>10.2</span><p>Запрещено создание искусственных помех игрокам в публичных зонах спавна.</p></li></ul></div></details>
-</div></section>
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab on" data-tab="chat" aria-selected="true">Через чат-бот <small>бесплатно</small></button>
+        <button role="tab" class="tab" data-tab="api" aria-selected="false">По API-ключу</button>
+        <button role="tab" class="tab" data-tab="manual" aria-selected="false">Свой текст</button>
+      </div>
 
-<section class="rv" id="ranks"><h2>Привилегии</h2>
-<p>Привилегия выдаётся в игре после доната.</p>
-<div class="term" role="tablist" aria-label="Срок">
-<button type="button" role="tab" class="on" data-t="0">30 дней</button>
-<button type="button" role="tab" data-t="1">90 дней</button>
-<button type="button" role="tab" data-t="2">Навсегда</button>
-</div>
-<div class="ranks" id="rankList"></div>
-<div class="gen card">
-<label for="nick">Твой ник в игре</label>
-<input id="nick" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Steve">
-<label>Вставь это в комментарий к донату:</label>
-<div class="out"><code id="cm">Ник strannik 30d</code><button class="btn" type="button" data-copy="cm">Копировать</button></div>
-<a class="btn" style="min-height:52px;border-radius:12px" href="https://www.donationalerts.com/r/BANANA_4un" target="_blank" rel="noopener">Оплатить в DonationAlerts</a>
-</div></section>
+      <div class="tabpane" data-pane="chat">
+        <ol class="howto">
+          <li>Нажмите кнопку — запрос скопируется.<br>
+            <button class="btn primary sm" id="btnCopyPrompt" type="button">Скопировать запрос для нейросети</button>
+            <button class="btn ghost sm" id="btnShowPrompt" type="button">Показать</button>
+          </li>
+          <li>Вставьте его в любой чат-бот:
+            <span class="bots">
+              <a href="https://chat.deepseek.com/" target="_blank" rel="noopener">DeepSeek</a>
+              <a href="https://giga.chat/" target="_blank" rel="noopener">GigaChat</a>
+              <a href="https://alice.yandex.ru/" target="_blank" rel="noopener">Алиса</a>
+              <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+              <a href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
+            </span>
+          </li>
+          <li>Скопируйте ответ целиком и вставьте в поле ниже — слайды появятся сразу.</li>
+        </ol>
+        <pre class="prompt-view" id="promptView" hidden></pre>
+      </div>
 
-<section class="rv"><h2 id="donate">Поддержать сервер</h2>
-<p>Деньги идут на хостинг и защиту от атак. В игре донат ничего не даёт: это просто помощь серверу.</p>
-<div class="box don"><div><strong>DonationAlerts</strong><code>donationalerts.com/r/BANANA_4un</code><small>Kaspi, карты и другие способы оплаты</small></div>
-<a class="btn" href="https://www.donationalerts.com/r/BANANA_4un" target="_blank" rel="noopener">Открыть</a></div>
-<div class="box don"><div><strong>USDT, сеть TRC20 (любая страна)</strong><code id="usdt">TUQgohDpsA5yx2ZH9hGsfBA84V6ohuhPfJ</code><small>Только USDT по сети TRC20, иначе деньги потеряются.</small></div>
-<button class="btn" type="button" data-copy="usdt">Копировать</button></div></section>
+      <div class="tabpane" data-pane="api" hidden>
+        <div class="grid">
+          <label>Сервис
+            <select id="provider"></select>
+          </label>
+          <label>Модель
+            <input id="model" spellcheck="false">
+          </label>
+          <label class="full" id="urlWrap" hidden>Адрес API (chat/completions)
+            <input id="apiUrl" spellcheck="false" placeholder="https://…/v1/chat/completions">
+          </label>
+          <label class="full">API-ключ
+            <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Хранится только в этом браузере">
+          </label>
+        </div>
+        <div class="row gap">
+          <button class="btn primary sm" id="btnGenerate" type="button">Сгенерировать</button>
+          <button class="btn ghost sm" id="btnStop" type="button" hidden>Остановить</button>
+          <span class="status" id="aiStatus" role="status"></span>
+        </div>
+      </div>
 
-<footer>FrayFun не связан с Mojang и Microsoft.</footer>
+      <div class="tabpane" data-pane="manual" hidden>
+        <p class="hint">Пишите прямо в поле ниже. <code>#</code> — название, <code>##</code> — новый слайд, <code>-</code> — пункт, <code>&gt;</code> — текст выступления. Тип слайда — в квадратных скобках после заголовка: <code>[цифры]</code> <code>[колонки]</code> <code>[этапы]</code> <code>[цитата]</code> <code>[раздел]</code> <code>[источники]</code>; таблица — строками <code>| a | b |</code>.</p>
+      </div>
+
+      <label class="full editor-label">Текст презентации
+        <textarea id="source" rows="16" spellcheck="true" placeholder="Сюда вставьте ответ нейросети или напишите текст сами. Нажмите «Пример», чтобы посмотреть формат."></textarea>
+      </label>
+    </details>
+
+    <details class="step" open>
+      <summary><span class="num">3</span>Оформление</summary>
+      <div class="themes" id="themes" role="radiogroup" aria-label="Тема оформления"></div>
+      <div class="checks">
+        <label><input type="checkbox" id="optToc" checked> Слайд «Содержание»</label>
+        <label><input type="checkbox" id="optEnd" checked> Слайд «Спасибо за внимание»</label>
+        <label><input type="checkbox" id="optNumbers" checked> Номера слайдов</label>
+      </div>
+    </details>
+    <p class="privacy">Всё работает в вашем браузере: тексты и ключи никуда не отправляются (кроме выбранного вами API).</p>
+  </section>
+
+  <section class="preview" aria-label="Предпросмотр">
+    <div class="preview-head">
+      <span id="summary">Слайды появятся здесь</span>
+      <span id="warn" class="warn" hidden></span>
+    </div>
+    <div class="empty" id="empty">
+      <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p><b>Введите тему</b> и получите содержание через нейросеть — или нажмите <button class="link" id="btnExample2" type="button">«Пример»</button>, чтобы увидеть, как это выглядит.</p>
+    </div>
+    <div class="slides" id="slides"></div>
+  </section>
 </main>
-<script>
-(function(){
-var st=document.getElementById("status");
-function cp(id,btn){
-var el=document.getElementById(id),t=el.textContent.trim(),lab=btn.textContent;
-function done(ok){
-if(id==="ip"){st.textContent=ok?"Адрес скопирован":"Выдели адрес и скопируй вручную";return;}
-btn.textContent=ok?"Скопировано":"Скопируй вручную";
-setTimeout(function(){btn.textContent=lab},2000);
-}
-try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(true)},function(){done(false)});return;}}catch(e){}
-try{var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);done(document.execCommand("copy"));}catch(e){done(false);}
-}
-document.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){cp(b.dataset.copy,b)})});
 
-/* ранги: [название, ключ группы LuckPerms, 30д, 90д, навсегда] */
-var R=[["Странник","strannik",.49,1.19,2.19],["Скиталец","skitalets",.69,1.67,3.07],["Охотник","ohotnik",.96,2.33,4.29],["Мастер","master",1.34,3.27,6.01],["Каратель","karatel",1.88,4.57,8.41],["Вортекс","vortex",2.64,6.40,11.78],["Архонт","arhont",3.69,8.96,16.49]];
-var T=["30d","90d","forever"],term=0,sel=0;
-var list=document.getElementById("rankList"),nick=document.getElementById("nick"),cm=document.getElementById("cm");
-function code(){var n=nick.value.replace(/[^\w]/g,"")||"Ник";cm.textContent=n+" "+R[sel][1]+" "+T[term];}
-function render(){
-list.innerHTML=R.map(function(r,i){return '<button type="button" class="rank'+(i===sel?' on':'')+'" style="--h:'+(265+i*8)+'" data-i="'+i+'"><b>'+r[0]+'</b><span>$'+r[term+2].toFixed(2)+'</span></button>'}).join("");
-code();
-}
-list.addEventListener("click",function(e){var b=e.target.closest(".rank");if(b){sel=+b.dataset.i;render();}});
-list.addEventListener("pointermove",function(e){var b=e.target.closest(".rank");if(!b)return;var r=b.getBoundingClientRect();b.style.setProperty("--mx",(e.clientX-r.left)+"px");b.style.setProperty("--my",(e.clientY-r.top)+"px");});
-var tabs=document.querySelectorAll(".term button");
-tabs.forEach(function(b){b.addEventListener("click",function(){tabs.forEach(function(x){x.classList.remove("on")});b.classList.add("on");term=+b.dataset.t;render();});});
-nick.addEventListener("input",code);
-render();
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="print-root" id="printRoot" aria-hidden="true"></div>
 
-/* плавное появление блоков */
-var rv=document.querySelectorAll(".rv");
-if("IntersectionObserver" in window){
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}})},{threshold:.12});
-rv.forEach(function(x){io.observe(x)});
-}else{rv.forEach(function(x){x.classList.add("in")});}
-
-/* частицы */
-var c=document.getElementById("fx"),g=c.getContext("2d"),P=[],W,H,dpr=Math.min(window.devicePixelRatio||1,2);
-var still=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
-function size(){W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
-var n=Math.min(70,Math.floor(W*H/16000));P=[];for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.6+.6});}
-function tick(){
-g.clearRect(0,0,W,H);
-for(var i=0;i<P.length;i++){var p=P[i];
-if(!still){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;}
-g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fillStyle="rgba(216,180,254,.85)";g.shadowColor="#a855f7";g.shadowBlur=12;g.fill();
-g.shadowBlur=0;
-for(var j=i+1;j<P.length;j++){var q=P[j],dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy;
-if(d<14000){g.strokeStyle="rgba(168,85,247,"+(.25*(1-d/14000))+")";g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();}}
-}
-if(!still)requestAnimationFrame(tick);
-}
-size();tick();
-addEventListener("resize",function(){size();if(still)tick();});
-})();
-</script>
+<script src="js/themes.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/render.js"></script>
+<script src="js/pptx.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/example.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
