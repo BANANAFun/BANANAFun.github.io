@@ -155,7 +155,8 @@
     ctx.save();
     ctx.clearRect(0, 0, W, H);
     if (shake > 0) ctx.translate((Math.random() - 0.5) * 10 * shake, (Math.random() - 0.5) * 10 * shake);
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light';
+    const th = document.documentElement.dataset.theme;
+    const dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
     // фон-сетка
     ctx.strokeStyle = dark ? 'rgba(255,255,255,.04)' : 'rgba(20,24,40,.05)';
     ctx.lineWidth = 1;

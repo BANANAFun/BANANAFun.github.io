@@ -592,3 +592,19 @@ h1, h2, h3, .g-title { font-family: var(--font-head); }
 .kicker { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .type .em { width: 46px; height: 46px; border-radius: 12px; background: var(--soft); display: flex !important; align-items: center; justify-content: center; color: var(--ink); font-size: 0; margin-bottom: 6px; }
 .type:hover .em { animation: none; }
+
+/* тёмная тема по кнопке */
+:root[data-theme="dark"] {
+    --bg: #121318; --bg2: #1C1E25; --panel: #1A1C23; --ink: #F2F1EC; --ink2: #D5D4CE; --mute: #A7A9B2; --line: #2B2E37;
+    --accent: #8FA2FF; --accent2: #8FA2FF; --accent-ink: #121318; --soft: #23252D; --marker: #E3C537; --picked: #2D2915;
+    --field: #15171D; --ok: #3DD39A; --err: #FF8A80;
+    --shadow: none; --shadow-lg: 0 24px 50px -24px rgba(0, 0, 0, .7); color-scheme: dark;
+}
+:root[data-theme="dark"] .btn.ghost { border-color: var(--line); }
+/* кнопка темы */
+.theme-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; transition: background .2s, transform .3s var(--ease-out, ease); }
+.theme-btn:hover { background: var(--bg2); }
+.theme-btn:active { transform: scale(.92); }
+.theme-btn svg { transition: transform .5s var(--ease-out, ease); }
+.theme-btn:hover svg { transform: rotate(-20deg); }
+html.theme-anim, html.theme-anim * { transition: background-color .35s ease, color .35s ease, border-color .35s ease !important; }

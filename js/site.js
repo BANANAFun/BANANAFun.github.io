@@ -22,13 +22,38 @@
     e.currentTarget.setAttribute('aria-expanded', String(nav.classList.contains('open')));
   });
 
+  /* ---------- светлая / тёмная тема ---------- */
+  const SUN = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg>';
+  const MOON = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>';
+  function isDark() {
+    const t = document.documentElement.dataset.theme;
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+    return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function themeBtnHtml() {
+    const d = isDark();
+    return '<button type="button" class="theme-btn" id="themeBtn" aria-label="' + (d ? 'Включить светлую тему' : 'Включить тёмную тему') + '" title="' + (d ? 'Светлая тема' : 'Тёмная тема') + '">' + (d ? SUN : MOON) + '</button>';
+  }
+  function toggleTheme() {
+    const next = isDark() ? 'light' : 'dark';
+    const root = document.documentElement;
+    root.classList.add('theme-anim');
+    root.dataset.theme = next;
+    try { localStorage.setItem('sl.theme', next); } catch (e) { /* ignore */ }
+    const b = document.getElementById('themeBtn');
+    if (b) b.outerHTML = themeBtnHtml();
+    setTimeout(() => root.classList.remove('theme-anim'), 400);
+  }
+  document.addEventListener('click', e => { if (e.target.closest('#themeBtn')) toggleTheme(); });
+
   function renderUser(u) {
     const box = document.getElementById('headerRight');
     if (!u) {
-      box.innerHTML = '<button class="btn ghost sm" data-auth="login">Войти</button><button class="btn primary sm" data-auth="signup">Регистрация</button>';
+      box.innerHTML = themeBtnHtml() + '<button class="btn ghost sm" data-auth="login">Войти</button><button class="btn primary sm" data-auth="signup">Регистрация</button>';
       return;
     }
-    box.innerHTML = '<button class="user-btn" id="userBtn" aria-haspopup="true" aria-expanded="false"><span class="ava">' + esc(initials(u.name)) + '</span><span class="nm">' + esc(u.name) + '</span></button>';
+    box.innerHTML = themeBtnHtml() + '<button class="user-btn" id="userBtn" aria-haspopup="true" aria-expanded="false"><span class="ava">' + esc(initials(u.name)) + '</span><span class="nm">' + esc(u.name) + '</span></button>';
     document.getElementById('userBtn').addEventListener('click', e => { e.stopPropagation(); toggleMenu(); });
   }
   let menu = null;
