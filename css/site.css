@@ -406,3 +406,15 @@ code { background: var(--soft); border-radius: 4px; padding: 0 4px; font-size: .
 .type-wrap .ghost { visibility: hidden; }
 .type-wrap .typed { position: absolute; left: 0; top: 0; right: 0; }
 .type-wrap .caret { position: relative; }
+
+/* Telegram и контакты */
+.tg-box { display: flex; justify-content: center; min-height: 44px; }
+.tg-note { text-align: center; color: var(--mute); font-size: 13px; margin: -4px 0 0; }
+img.ava-lg { object-fit: cover; }
+.contacts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.contact { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s, border-color .25s; }
+.contact:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--accent); }
+.contact .ci { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; background: var(--soft); flex: none; }
+.contact b { display: block; }
+.contact span span, .contact > span:last-child { color: var(--mute); font-size: 14px; }
+.contact b { color: var(--ink); font-size: 15.5px; }

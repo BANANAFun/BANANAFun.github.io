@@ -12,7 +12,7 @@
   root.classList.add('js-anim');
 
   // Появление при прокрутке (с задержкой по очереди внутри группы)
-  const SEL = '.section .section-head, .section .feature, .section .type, .step-card, .ai-card, .cmp, .checklist li, .faq details, .banner, .alt-ai, .section .cta';
+  const SEL = '.section .section-head, .section .feature, .section .type, .step-card, .ai-card, .cmp, .checklist li, .faq details, .banner, .alt-ai, .section .cta, .contact';
   const els = Array.from(document.querySelectorAll(SEL));
   const groups = new Map();
   els.forEach(el => {

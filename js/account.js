@@ -17,14 +17,14 @@
       (Auth.mode === 'local' ? '<div class="demo-note">Демо-режим: аккаунт и данные хранятся только в этом браузере. Чтобы входить с любого устройства, владелец сайта подключает Supabase (см. README).</div>' : '') +
       '<div class="acc">' +
       '<aside class="box profile">' +
-        '<div class="ava-lg">' + esc(Site.initials(u.name)) + '</div>' +
+        (u.avatar ? '<img class="ava-lg" src="' + esc(u.avatar) + '" alt="" referrerpolicy="no-referrer">' : '<div class="ava-lg">' + esc(Site.initials(u.name)) + '</div>') +
         '<div><b style="font-size:18px">' + esc(u.name) + '</b><div class="em">' + esc(u.email) + '</div>' + (since ? '<div class="em">С нами с ' + since + '</div>' : '') + '</div>' +
         '<form id="nameForm" class="profile"><label class="field">Имя<input name="name" value="' + esc(u.name) + '" required></label>' +
         '<button class="btn ghost sm" type="submit">Сохранить имя</button><div class="form-msg" id="nameMsg"></div></form>' +
-        '<details><summary style="cursor:pointer;font-weight:600">Сменить пароль</summary><form id="passForm" class="profile" style="margin-top:12px">' +
+        (u.provider === 'telegram' ? '<p class="em">Вход через Telegram — пароль не нужен.</p>' : '<details><summary style="cursor:pointer;font-weight:600">Сменить пароль</summary><form id="passForm" class="profile" style="margin-top:12px">' +
           (Auth.mode === 'local' ? '<label class="field">Текущий пароль<input name="current" type="password" autocomplete="current-password"></label>' : '') +
           '<label class="field">Новый пароль<input name="next" type="password" autocomplete="new-password" minlength="8" placeholder="Минимум 8 символов"></label>' +
-          '<button class="btn ghost sm" type="submit">Изменить пароль</button><div class="form-msg" id="passMsg"></div></form></details>' +
+          '<button class="btn ghost sm" type="submit">Изменить пароль</button><div class="form-msg" id="passMsg"></div></form></details>') +
         '<button class="btn danger sm" id="logout">Выйти из аккаунта</button>' +
       '</aside>' +
       '<section id="saved">' +
@@ -39,7 +39,8 @@
       try { await Auth.updateProfile({ name: e.target.name.value }); Site.toast('Имя сохранено'); }
       catch (err) { m.className = 'form-msg err'; m.textContent = err.message; }
     });
-    root.querySelector('#passForm').addEventListener('submit', async e => {
+    const pf = root.querySelector('#passForm');
+    if (pf) pf.addEventListener('submit', async e => {
       e.preventDefault();
       const m = root.querySelector('#passMsg');
       try {

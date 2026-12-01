@@ -24,3 +24,16 @@ window.SITE_CONFIG = {
 ```
 
 Ключ `anon` публичный — его можно хранить в коде; доступ к данным защищён политиками RLS из `supabase.sql` (каждый видит только свои записи). Ключ `service_role` в сайт **не вставлять**.
+
+## Вход через Telegram
+
+1. В Telegram откройте **@BotFather** → `/newbot` → задайте имя и username бота (например, `slider_login_bot`). BotFather пришлёт **токен** — никому его не отправляйте.
+2. Там же: `/setdomain` → выберите бота → отправьте `bananafun.github.io`.
+3. В Supabase: **Edge Functions** → **Secrets** → добавьте `TELEGRAM_BOT_TOKEN` = токен бота.
+4. В Supabase: **Edge Functions** → **Deploy a new function** → **Via Editor**, имя функции `telegram-auth`, вставьте код из `supabase/functions/telegram-auth/index.ts` → **Deploy**.
+5. В настройках функции `telegram-auth` выключите **Verify JWT** (Enforce JWT verification): подпись Telegram проверяет сама функция.
+6. В `js/config.js` укажите `TELEGRAM_BOT: 'имя_бота'` (без @).
+
+## Контакты
+
+Заполните `CONTACTS` в `js/config.js` — блок «Контакты» на главной появится автоматически.

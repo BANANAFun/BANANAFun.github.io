@@ -52,17 +52,18 @@
     closeAuth(true);
     mode = mode || 'login';
     const demo = global.Auth.mode === 'local' ? '<div class="demo-note">Демо-режим: аккаунт сохранится только в этом браузере.</div>' : '';
+    const tgBot = global.Auth.mode === 'supabase' && (global.SITE_CONFIG || {}).TELEGRAM_BOT;
     const google = global.Auth.mode === 'supabase' && (global.SITE_CONFIG || {}).GOOGLE_LOGIN ? '<button type="button" class="btn ghost" id="googleBtn">Войти через Google</button><div class="divider">или</div>' : '';
     const T = {
       login: { h: 'Вход', sub: reason || 'Рады видеть снова!', body:
-        google +
+        (tgBot ? '<div class="tg-box" id="tgLogin"></div>' + (google ? '' : '<div class="divider">или по почте</div>') : '') + google +
         '<label class="field">Почта<input name="email" type="email" autocomplete="email" required></label>' +
         '<label class="field">Пароль<input name="password" type="password" autocomplete="current-password" required></label>' +
         '<div class="row-between"><label class="check"><input type="checkbox" name="remember" checked> Запомнить меня</label><button type="button" class="link" data-go="reset">Забыли пароль?</button></div>' +
         '<button class="btn primary lg" type="submit">Войти</button>',
         foot: 'Нет аккаунта? <button type="button" class="link" data-go="signup">Зарегистрироваться</button>' },
       signup: { h: 'Регистрация', sub: reason || 'Сохраняйте промпты и открывайте их с любого устройства.', body:
-        google +
+        (tgBot ? '<div class="tg-box" id="tgLogin"></div><p class="tg-note">Через Telegram — в один клик, без пароля</p>' + (google ? '' : '<div class="divider">или по почте</div>') : '') + google +
         '<label class="field">Имя<input name="name" autocomplete="name" required></label>' +
         '<label class="field">Почта<input name="email" type="email" autocomplete="email" required></label>' +
         '<label class="field">Пароль<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Минимум 8 символов"></label>' +
@@ -89,6 +90,24 @@
     modal.addEventListener('mousedown', e => { if (e.target === modal) closeAuth(); });
     modal.querySelector('.x').addEventListener('click', () => closeAuth());
     modal.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { const p = pending; pending = null; openAuth(b.dataset.go); pending = p; }));
+    const tgBox = modal.querySelector('#tgLogin');
+    if (tgBox) {
+      global.onTelegramAuth = async tgUser => {
+        msg.className = 'form-msg'; msg.textContent = 'Входим…';
+        try { await global.Auth.signInTelegram(tgUser); toast('Вы вошли через Telegram'); closeAuth(); }
+        catch (e) { msg.className = 'form-msg err'; msg.textContent = e.message; }
+      };
+      const sc = document.createElement('script');
+      sc.async = true; sc.src = 'https://telegram.org/js/telegram-widget.js?22';
+      sc.setAttribute('data-telegram-login', tgBot);
+      sc.setAttribute('data-size', 'large');
+      sc.setAttribute('data-radius', '10');
+      sc.setAttribute('data-userpic', 'false');
+      sc.setAttribute('data-lang', 'ru');
+      sc.setAttribute('data-request-access', 'write');
+      sc.setAttribute('data-onauth', 'onTelegramAuth(user)');
+      tgBox.appendChild(sc);
+    }
     const g = modal.querySelector('#googleBtn');
     if (g) g.addEventListener('click', async () => { try { await global.Auth.signInGoogle(); } catch (e) { msg.className = 'form-msg err'; msg.textContent = e.message; } });
     form.addEventListener('submit', async e => {
@@ -126,9 +145,23 @@
     const f = document.createElement('footer');
     f.className = 'site-footer';
     f.innerHTML = '<div class="container"><span>© ' + new Date().getFullYear() + ' Слайдер — помощник для учёбы</span>' +
-      '<span><a href="index.html#how">Как это работает</a><a href="prompts.html">Промпты</a><a href="account.html">Кабинет</a></span></div>';
+      '<span><a href="index.html#how">Как это работает</a><a href="prompts.html">Промпты</a><a href="account.html">Кабинет</a>' + (Object.values((global.SITE_CONFIG || {}).CONTACTS || {}).some(Boolean) ? '<a href="index.html#contacts">Контакты</a>' : '') + '</span></div>';
     document.body.appendChild(f);
   }
+  // Контакты на главной (из js/config.js)
+  const C = (global.SITE_CONFIG || {}).CONTACTS || {};
+  const contactBox = document.getElementById('contactList');
+  if (contactBox) {
+    const list = [];
+    if (C.telegram) list.push(['✈️', 'Telegram', '@' + C.telegram, 'https://t.me/' + encodeURIComponent(C.telegram)]);
+    if (C.whatsapp) list.push(['💬', 'WhatsApp', '+' + C.whatsapp, 'https://wa.me/' + encodeURIComponent(C.whatsapp)]);
+    if (C.email) list.push(['✉️', 'Почта', C.email, 'mailto:' + C.email]);
+    if (C.instagram) list.push(['📷', 'Instagram', '@' + C.instagram, 'https://instagram.com/' + encodeURIComponent(C.instagram)]);
+    if (list.length) {
+      contactBox.innerHTML = list.map(c => '<a class="contact" href="' + esc(c[3]) + '" target="_blank" rel="noopener"><span class="ci">' + c[0] + '</span><span><b>' + esc(c[1]) + '</b>' + esc(c[2]) + '</span></a>').join('');
+    } else { const sec = document.getElementById('contacts'); if (sec) sec.hidden = true; }
+  }
+
   const toastEl = document.createElement('div');
   toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
   document.body.appendChild(toastEl);

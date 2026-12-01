@@ -40,7 +40,9 @@
   function fromSb(u) {
     if (!u) return null;
     const m = u.user_metadata || {};
-    return { id: u.id, email: u.email, name: m.name || m.full_name || (u.email || '').split('@')[0], created: u.created_at };
+    const tg = m.provider === 'telegram';
+    return { id: u.id, email: tg ? (m.telegram_username ? '@' + m.telegram_username : 'Telegram') : u.email, provider: tg ? 'telegram' : 'email',
+      name: m.name || m.full_name || (u.email || '').split('@')[0], avatar: m.avatar_url || null, created: u.created_at };
   }
   async function initSupabase() {
     await loadScript(SB_SRC);
@@ -122,6 +124,23 @@
     markRemember(true);
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } });
     if (error) throw new Error(ruError(error.message));
+  }
+
+  // Вход через Telegram: данные виджета проверяет функция Supabase telegram-auth, она возвращает одноразовый токен входа.
+  async function signInTelegram(tgUser) {
+    needSb();
+    markRemember(true);
+    let res;
+    try {
+      res = await fetch(cfg.SUPABASE_URL + '/functions/v1/telegram-auth', {
+        method: 'POST', headers: { 'content-type': 'application/json', apikey: cfg.SUPABASE_ANON_KEY }, body: JSON.stringify(tgUser)
+      });
+    } catch (e) { throw new Error('Нет связи с сервером, проверьте интернет'); }
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.token_hash) throw new Error(res.status === 401 ? 'Telegram не подтвердил вход, попробуйте ещё раз' : 'Вход через Telegram пока не настроен на сервере');
+    const { error } = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: 'magiclink' });
+    if (error) throw new Error(ruError(error.message));
+    return { user };
   }
 
   async function signOut() {
@@ -245,7 +264,7 @@
     mode: MODE, ready,
     get user() { return user; },
     onChange(fn) { listeners.push(fn); },
-    signUp, signIn, signInGoogle, signOut, resetPassword, updateProfile, changePassword,
+    signUp, signIn, signInGoogle, signInTelegram, signOut, resetPassword, updateProfile, changePassword,
     async setNewPassword(p) {
       if ((p || '').length < 8) throw new Error('Пароль — минимум 8 символов');
       const { error } = await sb.auth.updateUser({ password: p }); if (error) throw new Error(ruError(error.message));
