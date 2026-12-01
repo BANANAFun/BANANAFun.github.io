@@ -94,7 +94,7 @@
     const py = H - 40;
     items = items.filter(it => {
       it.y += it.vy * dt; it.t += dt;
-      const hit = it.y + it.h / 2 >= py && it.y - it.h / 2 <= py + player.h && Math.abs(it.x - player.x) < (it.w + player.w) / 2 - 8;
+      const hit = it.y + it.h / 2 >= py - 4 && it.y - it.h / 2 <= py + 26 && Math.abs(it.x - player.x) < (it.w + player.w) / 2 - 8;
       if (hit) {
         if (it.bad) { lives--; burst(it.x, py, '#ef4444', 18); floats.push({ x: it.x, y: py - 20, t: '−1 ❤️', c: '#ef4444', life: 1 }); shake = 0.35; }
         else { score += it.k.p; burst(it.x, py, it.k.gold ? '#f59e0b' : css('--accent'), it.k.gold ? 30 : 14); floats.push({ x: it.x, y: py - 20, t: '+' + it.k.p, c: it.k.gold ? '#f59e0b' : css('--ok'), life: 1 }); bump = 1; }
@@ -141,18 +141,20 @@
       ctx.fillText(it.k.t, -it.w / 2 + 40, 1);
       ctx.restore();
     });
-    // игрок — папка
-    const py = H - 40, s = 1 + bump * 0.12;
+    // игрок — ровная плашка «Моя работа»
+    const py = H - 40;
+    const px = Math.round(player.x - player.w / 2), pw = Math.round(player.w), ph = 30, top = Math.round(py - 4);
     ctx.save();
-    ctx.translate(player.x, py + player.h / 2); ctx.scale(s, 1 / s);
-    const g = ctx.createLinearGradient(-player.w / 2, 0, player.w / 2, 0);
+    const g = ctx.createLinearGradient(px, 0, px + pw, 0);
     g.addColorStop(0, css('--accent')); g.addColorStop(1, css('--accent2'));
-    ctx.shadowColor = 'rgba(79,70,229,.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
-    rr(-player.w / 2, -player.h / 2, player.w, player.h, 11); ctx.fillStyle = g; ctx.fill();
-    rr(-player.w / 2 + 8, -player.h / 2 - 7, player.w * 0.38, 10, 5); ctx.fill();
+    ctx.shadowColor = 'rgba(79,70,229,' + (0.35 + bump * 0.4).toFixed(2) + ')';
+    ctx.shadowBlur = 16 + bump * 18; ctx.shadowOffsetY = 6;
+    rr(px, top, pw, ph, ph / 2); ctx.fillStyle = g; ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.fillStyle = '#fff'; ctx.font = '700 12px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('МОЯ РАБОТА', 0, 1);
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.25)'; rr(px + 0.5, top + 0.5, pw - 1, ph - 1, ph / 2 - 0.5); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 12.5px Inter, system-ui, sans-serif';
+    ctx.fillText('📁 МОЯ РАБОТА', px + pw / 2, top + ph / 2 + 1);
     ctx.restore();
     // частицы и всплывающие очки
     parts.forEach(p => { ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
