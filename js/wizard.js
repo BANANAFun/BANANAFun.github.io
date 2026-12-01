@@ -75,6 +75,12 @@
         const on = multi ? (v || []).includes(o.v) : v === o.v;
         return '<button type="button" class="opt' + (multi ? ' multi' : '') + '" data-v="' + esc(o.v) + '" aria-pressed="' + on + '"><span class="mk"></span><span><b>' + esc(o.l) + '</b>' + (o.d ? '<small>' + esc(o.d) + '</small>' : '') + '</span></button>';
       }).join('') + '</div>';
+      if (q.custom) {
+        const cv = typeof v === 'number' ? v : '';
+        body += '<div class="custom-row"><label for="qCustom">' + esc(q.custom.label || 'Своё значение') + '</label>' +
+          '<span class="custom-in"><input id="qCustom" class="input" type="number" inputmode="numeric" min="' + q.custom.min + '" max="' + q.custom.max + '" value="' + cv + '" placeholder="' + esc(q.custom.placeholder || '') + '">' +
+          (q.custom.forms ? '<span>' + esc(q.custom.forms[2]) + '</span>' : '') + '</span></div>';
+      }
     } else if (q.type === 'textarea') {
       body = '<div class="field q-input"><textarea id="qIn" placeholder="' + esc(q.placeholder || '') + '">' + esc(v) + '</textarea></div>';
     } else {
@@ -102,10 +108,21 @@
         renderSide(questions());
       } else {
         st.answers[q.id] = b.dataset.v;
+        const ci = main.querySelector('#qCustom'); if (ci) ci.value = '';
         main.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         setTimeout(next, 160);
       }
     }));
+    const cin = main.querySelector('#qCustom');
+    if (cin) {
+      cin.addEventListener('input', () => {
+        if (cin.value === '') { delete st.answers[q.id]; }
+        else { st.answers[q.id] = Number(cin.value); main.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', 'false')); }
+        main.querySelector('#qErr').textContent = '';
+        renderSide(questions());
+      });
+      cin.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); next(); } });
+    }
     const inp = main.querySelector('#qIn');
     if (inp) {
       inp.addEventListener('input', () => { st.answers[q.id] = q.type === 'number' ? inp.value : inp.value; renderSide(questions()); });
@@ -127,6 +144,10 @@
       const val = value(q);
       const empty = val === '' || val === undefined || (Array.isArray(val) && !val.length && q.required);
       if (q.required && empty) { main.querySelector('#qErr').textContent = 'Ответьте на этот вопрос, чтобы продолжить.'; return; }
+      if (q.custom && typeof val === 'number') {
+        const c = q.custom;
+        if (isNaN(val) || val < c.min || val > c.max || Math.floor(val) !== val) { main.querySelector('#qErr').textContent = 'Введите целое число от ' + c.min + ' до ' + c.max + '.'; return; }
+      }
       if (q.type === 'number' && val !== '') {
         const n = +val;
         if (isNaN(n) || n < (q.min || 0) || n > (q.max || 1e9)) { main.querySelector('#qErr').textContent = 'Введите число от ' + q.min + ' до ' + q.max + '.'; return; }
@@ -142,6 +163,10 @@
   function label(q, v) {
     if (st.skipped && st.skipped[q.id]) return 'пропущено';
     if (Array.isArray(v)) return v.length ? v.map(x => (q.options.find(o => o.v === x) || { l: x }).l).join(', ') : '—';
+    if (q.custom && typeof v === 'number') {
+      const f = q.custom.forms, m10 = v % 10, m100 = v % 100;
+      return v + (f ? ' ' + f[m10 === 1 && m100 !== 11 ? 0 : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 1 : 2] : '');
+    }
     if (q.options) { const o = q.options.find(x => x.v === v); return o ? o.l : (v || '—'); }
     const s = String(v || '—');
     return s.length > 60 ? s.slice(0, 60) + '…' : s;
