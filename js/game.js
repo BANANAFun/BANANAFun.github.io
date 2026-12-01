@@ -15,6 +15,11 @@
   ];
   const BAD = [{ e: '💧', t: 'Вода' }, { e: '❌', t: 'Фейк' }, { e: '🙈', t: 'Выдумка' }, { e: '🌀', t: 'Клише' }];
   const GOLD = { e: '⭐', t: 'A+', p: 50, gold: true };
+  // Самонаводящиеся враги с «так себе» управлением: рулят рывками, по инерции проскакивают мимо и виляют.
+  const HOMING = [
+    { e: '🧲', t: 'Плагиат', acc: 260, maxV: 170, wobble: 300, vy: 70 },
+    { e: '🐝', t: 'Спам', acc: 430, maxV: 230, wobble: 1100, vy: 115 }
+  ];
 
   let W = 0, H = 0, dpr = 1;
   let state = 'idle', score = 0, lives = 3, best = 0, items = [], parts = [], floats = [];
@@ -63,8 +68,18 @@
 
   function plural(n, f) { const a = n % 10, b = n % 100; return f[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 1 : 2]; }
 
+  function spawnHoming() {
+    const kind = HOMING[(Math.random() * HOMING.length) | 0];
+    ctx.font = '600 14px Inter, system-ui, sans-serif';
+    const w = ctx.measureText(kind.t).width + 52;
+    const minX = w / 2 + 10, maxX = W - w / 2 - 10;
+    const x = minX + Math.random() * (maxX - minX);
+    items.push({ k: kind, bad: true, homing: true, warn: 0.7, w, h: 34, x, y: -30, vx: 0, vy: kind.vy * (1 + elapsed / 90), rot: 0, t: 0 });
+  }
+
   function spawn() {
     const level = 1 + elapsed / 20;
+    if (elapsed > 8 && items.filter(i => i.homing).length < 2 && Math.random() < 0.12 + Math.min(0.08, elapsed / 600)) { spawnHoming(); return; }
     const r = Math.random();
     const badChance = 0.36 + Math.min(0.18, elapsed / 300) + (camp > 2 ? 0.15 : 0);
     const kind = r < 0.04 ? GOLD : r < badChance ? BAD[Math.random() < 0.5 ? 0 : (Math.random() * BAD.length) | 0] : GOOD[(Math.random() * GOOD.length) | 0];
@@ -102,6 +117,17 @@
 
     const py = H - 40;
     items = items.filter(it => {
+      if (it.homing) {
+        if (it.warn > 0) { it.warn -= dt; it.t += dt; return true; }   // сначала мигает ⚠ наверху
+        const dx = player.x - it.x;
+        if (it.y < py - 90) it.vx += Math.sign(dx) * it.k.acc * dt;  // рулит рывками — отсюда перелёты
+        it.vx += (Math.random() - 0.5) * it.k.wobble * dt;            // и виляет
+        it.vx *= 1 - 0.6 * dt;
+        it.vx = Math.max(-it.k.maxV, Math.min(it.k.maxV, it.vx));
+        it.x += it.vx * dt;
+        if (it.x < it.w / 2 + 4 || it.x > W - it.w / 2 - 4) { it.vx *= -0.6; it.x = Math.max(it.w / 2 + 4, Math.min(W - it.w / 2 - 4, it.x)); }
+        if (Math.random() < dt * 30) parts.push({ x: it.x + (Math.random() - 0.5) * it.w * 0.5, y: it.y - it.h / 2, vx: -it.vx * 0.2, vy: -30, life: 0.5, c: it.k.e === '🐝' ? '#f59e0b' : '#a855f7', r: 2 });
+      }
       it.y += it.vy * dt; it.t += dt;
       const hit = it.y + it.h / 2 >= py - 4 && it.y - it.h / 2 <= py + 26 && Math.abs(it.x - player.x) < (it.w + player.w) / 2 - 8;
       if (hit) {
@@ -133,20 +159,28 @@
     for (let x = 0; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     // предметы
     items.forEach(it => {
+      if (it.warn > 0) {
+        // предупреждение: мигающий ⚠ у верхнего края там, где появится враг
+        if (Math.floor(it.t * 8) % 2 === 0) {
+          ctx.save(); ctx.font = '22px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          ctx.fillText('⚠️', it.x, 6); ctx.restore();
+        }
+        return;
+      }
       ctx.save();
       ctx.translate(it.x, it.y);
       ctx.rotate(Math.sin(it.t * 3) * it.rot);
       ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
       rr(-it.w / 2, -it.h / 2, it.w, it.h, 17);
-      ctx.fillStyle = it.k.gold ? '#fef3c7' : it.bad ? (dark ? '#3b1d24' : '#fee2e2') : (dark ? '#1f2547' : '#ffffff');
+      ctx.fillStyle = it.k.gold ? '#fef3c7' : it.homing ? (dark ? '#2e1f47' : '#f3e8ff') : it.bad ? (dark ? '#3b1d24' : '#fee2e2') : (dark ? '#1f2547' : '#ffffff');
       ctx.fill();
       ctx.shadowColor = 'transparent';
-      ctx.lineWidth = 1.5; ctx.strokeStyle = it.k.gold ? '#f59e0b' : it.bad ? '#f87171' : css('--accent'); ctx.stroke();
+      ctx.lineWidth = it.homing ? 2 : 1.5; ctx.strokeStyle = it.k.gold ? '#f59e0b' : it.homing ? '#a855f7' : it.bad ? '#f87171' : css('--accent'); ctx.stroke();
       ctx.font = '18px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(it.k.e, -it.w / 2 + 12, 1);
       ctx.font = '600 14px Inter, system-ui, sans-serif';
-      ctx.fillStyle = it.bad ? '#dc2626' : it.k.gold ? '#b45309' : (dark ? '#e5e7ff' : '#1e1b4b');
+      ctx.fillStyle = it.homing ? (dark ? '#e9d5ff' : '#7e22ce') : it.bad ? '#dc2626' : it.k.gold ? '#b45309' : (dark ? '#e5e7ff' : '#1e1b4b');
       ctx.fillText(it.k.t, -it.w / 2 + 40, 1);
       ctx.restore();
     });
