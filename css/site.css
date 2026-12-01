@@ -477,7 +477,7 @@ html.gated body { overflow: hidden; }
 .g-overlay.hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
 .g-title { font: 800 30px/1.1 var(--font-head); letter-spacing: -.02em; }
 .g-text { margin: 0; color: var(--mute); max-width: 460px; }
-@media (max-width: 560px) { .g-stage { height: 380px; } .g-hud { padding: 12px 14px; font-size: 14px; } }
+@media (max-width: 560px) { .g-stage { height: min(520px, 62vh); } .g-hud { padding: 12px 14px; font-size: 14px; } }
 
 /* ===== правила ===== */
 .doc { max-width: 860px; }
