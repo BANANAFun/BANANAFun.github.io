@@ -53,7 +53,7 @@
       box.innerHTML = themeBtnHtml() + '<button class="btn ghost sm" data-auth="login">Войти</button><button class="btn primary sm" data-auth="signup">Регистрация</button>';
       return;
     }
-    box.innerHTML = themeBtnHtml() + '<button class="user-btn" id="userBtn" aria-haspopup="true" aria-expanded="false"><span class="ava">' + esc(initials(u.name)) + '</span><span class="nm">' + esc(u.name) + '</span></button>';
+    box.innerHTML = themeBtnHtml() + '<button class="user-btn" id="userBtn" aria-haspopup="true" aria-expanded="false">' + (u.avatar ? '<img class="ava" src="' + esc(u.avatar) + '" alt="" referrerpolicy="no-referrer">' : '<span class="ava">' + esc(initials(u.name)) + '</span>') + '<span class="nm">' + esc(u.name) + '</span></button>';
     document.getElementById('userBtn').addEventListener('click', e => { e.stopPropagation(); toggleMenu(); });
   }
   let menu = null;

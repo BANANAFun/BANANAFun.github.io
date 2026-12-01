@@ -608,3 +608,24 @@ h1, h2, h3, .g-title { font-family: var(--font-head); }
 .theme-btn svg { transition: transform .5s var(--ease-out, ease); }
 .theme-btn:hover svg { transform: rotate(-20deg); }
 html.theme-anim, html.theme-anim * { transition: background-color .35s ease, color .35s ease, border-color .35s ease !important; }
+
+/* Светлая тема без тёплого оттенка (на мониторах ПК бумажный цвет выглядел коричневатым) */
+:root:not([data-theme="dark"]) {
+  --bg: #F6F7F9; --bg2: #ECEEF2; --panel: #FFFFFF; --line: #E3E6EC; --line2: #D3D8E0;
+  --soft: #F0F2F6; --field: #FAFBFC; --picked: #FFF6C7; --mute: #4A4F5C;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="dark"]) {
+  --bg: #121318; --bg2: #1C1E25; --panel: #1A1C23; --line: #2B2E37; --line2: #2B2E37; --soft: #23252D; --field: #15171D; --picked: #2D2915; --mute: #A7A9B2;
+} }
+:root[data-theme="dark"] { --line2: #2B2E37; }
+.btn.ghost, .eyebrow { border-color: var(--line2, var(--line)); }
+
+/* аватарки */
+img.ava { object-fit: cover; display: block; }
+.user-btn img.ava { width: 30px; height: 30px; border-radius: 50%; }
+.ava-wrap { position: relative; width: 72px; height: 72px; flex: none; }
+.ava-wrap .ava-lg { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.ava-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ava-actions .file-btn { position: relative; overflow: hidden; }
+.ava-actions .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ava-busy { opacity: .5; pointer-events: none; }

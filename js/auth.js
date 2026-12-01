@@ -42,7 +42,7 @@
     const m = u.user_metadata || {};
     const tg = m.provider === 'telegram';
     return { id: u.id, email: tg ? (m.telegram_username ? '@' + m.telegram_username : 'Telegram') : u.email, provider: tg ? 'telegram' : 'email',
-      name: m.name || m.full_name || (u.email || '').split('@')[0], avatar: m.avatar_url || null, created: u.created_at };
+      name: m.name || m.full_name || (u.email || '').split('@')[0], avatar: m.custom_avatar || m.avatar_url || null, customAvatar: !!m.custom_avatar, created: u.created_at };
   }
   async function initSupabase() {
     await loadScript(SB_SRC);
@@ -70,7 +70,7 @@
     const users = ls.get('sl.users', {});
     if (sess && users[sess.email]) user = publicLocal(sess.email, users[sess.email]);
   }
-  function publicLocal(email, u) { return { id: u.id, email, name: u.name, created: u.created }; }
+  function publicLocal(email, u) { return { id: u.id, email, name: u.name, avatar: u.avatar || null, customAvatar: !!u.avatar, created: u.created }; }
 
   /* ---------- API ---------- */
   const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -171,6 +171,31 @@
     }
   }
 
+  // Аватарка: blob (уже обрезанный и уменьшенный) или null — удалить свою и вернуться к фото из Telegram / инициалам.
+  async function setAvatar(blob) {
+    if (!user) throw new Error('Нужно войти');
+    if (MODE === 'supabase') {
+      needSb();
+      const path = user.id + '/avatar.jpg';
+      let url = null;
+      if (blob) {
+        const up = await sb.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' });
+        if (up.error) throw new Error(ruError(up.error.message));
+        url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+      } else {
+        await sb.storage.from('avatars').remove([path]);
+      }
+      const { data, error } = await sb.auth.updateUser({ data: { custom_avatar: url } });
+      if (error) throw new Error(ruError(error.message));
+      setUser(fromSb(data.user));
+      return;
+    }
+    const users = ls.get('sl.users', {});
+    users[user.email].avatar = blob ? await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); }) : null;
+    ls.set('sl.users', users);
+    setUser(publicLocal(user.email, users[user.email]));
+  }
+
   async function changePassword({ current, next }) {
     if (!user) throw new Error('Нужно войти');
     if ((next || '').length < 8) throw new Error('Новый пароль — минимум 8 символов');
@@ -195,6 +220,9 @@
       [/provider is not enabled/i, 'Этот способ входа не включён в настройках Supabase'],
       [/invalid api key|no api key|apikey/i, 'Ошибка настройки сайта: неверный ключ Supabase'],
       [/signups not allowed/i, 'Регистрация временно закрыта'],
+      [/bucket not found/i, 'Хранилище аватарок ещё не настроено в Supabase'],
+      [/row-level security|violates.*policy|unauthorized/i, 'Нет доступа к хранилищу аватарок — проверьте настройки Supabase'],
+      [/payload too large|exceeded the maximum/i, 'Картинка слишком большая'],
       [/captcha/i, 'Проверка «Я не робот» не пройдена, попробуйте ещё раз']
     ];
     for (const [re, t] of map) if (re.test(m)) return t;
@@ -265,7 +293,7 @@
     mode: MODE, ready,
     get user() { return user; },
     onChange(fn) { listeners.push(fn); },
-    signUp, signIn, signInGoogle, signInTelegram, signOut, resetPassword, updateProfile, changePassword,
+    signUp, signIn, signInGoogle, signInTelegram, signOut, setAvatar, resetPassword, updateProfile, changePassword,
     async setNewPassword(p) {
       if ((p || '').length < 8) throw new Error('Пароль — минимум 8 символов');
       const { error } = await sb.auth.updateUser({ password: p }); if (error) throw new Error(ruError(error.message));

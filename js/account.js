@@ -17,7 +17,9 @@
       (Auth.mode === 'local' ? '<div class="demo-note">Демо-режим: аккаунт и данные хранятся только в этом браузере. Чтобы входить с любого устройства, владелец сайта подключает Supabase (см. README).</div>' : '') +
       '<div class="acc">' +
       '<aside class="box profile">' +
-        (u.avatar ? '<img class="ava-lg" src="' + esc(u.avatar) + '" alt="" referrerpolicy="no-referrer">' : '<div class="ava-lg">' + esc(Site.initials(u.name)) + '</div>') +
+        '<div class="ava-wrap">' + (u.avatar ? '<img class="ava-lg" src="' + esc(u.avatar) + '" alt="Ваша аватарка" referrerpolicy="no-referrer">' : '<div class="ava-lg">' + esc(Site.initials(u.name)) + '</div>') + '</div>' +
+        '<div class="ava-actions" id="avaActions"><label class="btn ghost sm file-btn">Сменить фото<input type="file" id="avaInput" accept="image/png,image/jpeg,image/webp,image/gif"></label>' +
+        (u.customAvatar ? '<button type="button" class="link" id="avaRemove">Удалить фото</button>' : '') + '</div>' +
         '<div><b style="font-size:18px">' + esc(u.name) + '</b><div class="em">' + esc(u.email) + '</div>' + (since ? '<div class="em">С нами с ' + since + '</div>' : '') + '</div>' +
         '<form id="nameForm" class="profile"><label class="field">Имя<input name="name" value="' + esc(u.name) + '" required></label>' +
         '<button class="btn ghost sm" type="submit">Сохранить имя</button><div class="form-msg" id="nameMsg"></div></form>' +
@@ -41,6 +43,21 @@
       try { await Auth.updateProfile({ name: e.target.name.value }); Site.toast('Имя сохранено'); }
       catch (err) { m.className = 'form-msg err'; m.textContent = err.message; }
     });
+    const avaIn = root.querySelector('#avaInput');
+    avaIn.addEventListener('change', async () => {
+      const f = avaIn.files && avaIn.files[0];
+      if (!f) return;
+      if (!/^image\//.test(f.type)) { Site.toast('Выберите картинку (JPG, PNG, WebP)'); return; }
+      if (f.size > 15 * 1024 * 1024) { Site.toast('Файл больше 15 МБ — выберите поменьше'); return; }
+      const box = root.querySelector('#avaActions'); box.classList.add('ava-busy');
+      try { await Auth.setAvatar(await squareJpeg(f, 256)); Site.toast('Аватарка обновлена'); }
+      catch (e) { Site.toast('Не удалось: ' + e.message); box.classList.remove('ava-busy'); }
+    });
+    const avaRm = root.querySelector('#avaRemove');
+    if (avaRm) avaRm.addEventListener('click', async () => {
+      if (!confirm('Удалить фото профиля?')) return;
+      try { await Auth.setAvatar(null); Site.toast('Фото удалено'); } catch (e) { Site.toast('Не удалось: ' + e.message); }
+    });
     const pf = root.querySelector('#passForm');
     if (pf) pf.addEventListener('submit', async e => {
       e.preventDefault();
@@ -60,6 +77,25 @@
     });
     root.querySelector('#logout').addEventListener('click', async () => { await Auth.signOut(); Site.toast('Вы вышли из аккаунта'); });
     loadItems();
+  }
+
+  // Обрезает картинку по центру в квадрат и уменьшает до size×size (JPEG).
+  function squareJpeg(file, size) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const c = document.createElement('canvas'); c.width = c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => b ? res(b) : rej(new Error('не удалось обработать картинку')), 'image/jpeg', 0.86);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('картинка не открылась')); };
+      img.src = url;
+    });
   }
 
   async function loadItems() {
@@ -89,9 +125,9 @@
   }
 
   let last = null;
-  Auth.ready.then(() => { const u = Auth.user; last = u ? u.id + u.name : ''; u ? render(u) : gate(); });
+  Auth.ready.then(() => { const u = Auth.user; last = u ? u.id + u.name + (u.avatar || '') : ''; u ? render(u) : gate(); });
   Auth.onChange(u => {
-    const key = u ? u.id + u.name : '';
+    const key = u ? u.id + u.name + (u.avatar || '') : '';
     if (key === last) return; last = key;
     Auth.ready.then(() => { u ? render(u) : gate(); });
   });
