@@ -26,6 +26,8 @@
           '<label class="field">Новый пароль<input name="next" type="password" autocomplete="new-password" minlength="8" placeholder="Минимум 8 символов"></label>' +
           '<button class="btn ghost sm" type="submit">Изменить пароль</button><div class="form-msg" id="passMsg"></div></form></details>') +
         '<button class="btn danger sm" id="logout">Выйти из аккаунта</button>' +
+        '<div class="danger-zone"><button class="link" id="wipe">Удалить все мои промпты</button>' +
+        '<p class="em">Удалить аккаунт полностью — напишите <a href="https://t.me/BANAN4UN" target="_blank" rel="noopener">@BANAN4UN</a>. <a href="rules.html#privacy">Как мы храним данные</a></p></div>' +
       '</aside>' +
       '<section id="saved">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h2 style="font-size:22px">Мои промпты</h2>' +
@@ -47,6 +49,14 @@
         await Auth.changePassword({ current: e.target.current ? e.target.current.value : '', next: e.target.next.value });
         e.target.reset(); m.className = 'form-msg ok'; m.textContent = 'Пароль изменён';
       } catch (err) { m.className = 'form-msg err'; m.textContent = err.message; }
+    });
+    root.querySelector('#wipe').addEventListener('click', async () => {
+      if (!confirm('Удалить все сохранённые промпты без возможности восстановления?')) return;
+      try {
+        const all = await Store.list('prompt');
+        for (const it of all) await Store.remove(it.id);
+        Site.toast('Все промпты удалены'); loadItems();
+      } catch (e) { Site.toast('Ошибка: ' + e.message); }
     });
     root.querySelector('#logout').addEventListener('click', async () => { await Auth.signOut(); Site.toast('Вы вышли из аккаунта'); });
     loadItems();

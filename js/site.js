@@ -6,7 +6,7 @@
   const initials = n => (n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 
   /* ---------- шапка ---------- */
-  const NAV = [['index.html', 'Главная', 'home'], ['prompts.html', 'Промпты', 'prompts'], ['account.html', 'Кабинет', 'account']];
+  const NAV = [['index.html', 'Главная', 'home'], ['prompts.html', 'Промпты', 'prompts'], ['index.html#game', 'Игра', 'game'], ['account.html', 'Кабинет', 'account']];
   const header = document.createElement('header');
   header.className = 'site-header';
   header.innerHTML = '<div class="container">' +
@@ -63,11 +63,12 @@
         '{{ROBOT}}<button class="btn primary lg" type="submit">Войти</button>',
         foot: 'Нет аккаунта? <button type="button" class="link" data-go="signup">Зарегистрироваться</button>' },
       signup: { h: 'Регистрация', sub: reason || 'Сохраняйте промпты и открывайте их с любого устройства.', body:
-        (tgBot ? '<div class="tg-box" id="tgLogin"></div><p class="tg-note">Через Telegram — в один клик, без пароля</p>' + (google ? '' : '<div class="divider">или по почте</div>') : '') + google +
+        (tgBot ? '<div class="tg-box" id="tgLogin"></div><p class="tg-note">Через Telegram — в один клик, без пароля. Входя, вы принимаете <a href="rules.html" target="_blank">правила</a></p>' + (google ? '' : '<div class="divider">или по почте</div>') : '') + google +
         '<label class="field">Имя<input name="name" autocomplete="name" required></label>' +
         '<label class="field">Почта<input name="email" type="email" autocomplete="email" required></label>' +
         '<label class="field">Пароль<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Минимум 8 символов"></label>' +
         '<label class="check"><input type="checkbox" name="remember" checked> Запомнить меня</label>' +
+        '<label class="check"><input type="checkbox" name="agree"> <span>Принимаю <a href="rules.html" target="_blank">правила и политику конфиденциальности</a></span></label>' +
         '{{ROBOT}}<button class="btn primary lg" type="submit">Создать аккаунт</button>',
         foot: 'Уже есть аккаунт? <button type="button" class="link" data-go="login">Войти</button>' },
       reset: { h: 'Восстановление пароля', sub: 'Пришлём на почту ссылку для смены пароля.', body:
@@ -117,6 +118,8 @@
       const d = Object.fromEntries(new FormData(form));
       d.remember = !!form.querySelector('[name=remember]') && form.querySelector('[name=remember]').checked;
       msg.className = 'form-msg'; msg.textContent = '';
+      if (mode === 'signup' && !form.querySelector('[name=agree]').checked) { msg.className = 'form-msg err'; msg.textContent = 'Отметьте, что принимаете правила'; return; }
+      delete d.agree;
       if (robot && !robot.ok()) { msg.className = 'form-msg err'; msg.textContent = 'Подтвердите, что вы не робот'; return; }
       if (robot) d.captchaToken = robot.token();
       delete d.website;
@@ -196,7 +199,7 @@
     const f = document.createElement('footer');
     f.className = 'site-footer';
     f.innerHTML = '<div class="container"><span>© ' + new Date().getFullYear() + ' Слайдер — помощник для учёбы</span>' +
-      '<span><a href="index.html#how">Как это работает</a><a href="prompts.html">Промпты</a><a href="account.html">Кабинет</a>' + (Object.values((global.SITE_CONFIG || {}).CONTACTS || {}).some(Boolean) ? '<a href="index.html#contacts">Контакты</a>' : '') + '</span></div>';
+      '<span><a href="rules.html">Правила</a><a href="index.html#how">Как это работает</a><a href="prompts.html">Промпты</a><a href="account.html">Кабинет</a>' + (Object.values((global.SITE_CONFIG || {}).CONTACTS || {}).some(Boolean) ? '<a href="index.html#contacts">Контакты</a>' : '') + '</span></div>';
     document.body.appendChild(f);
   }
   // Контакты на главной (из js/config.js)
@@ -219,40 +222,44 @@
   let tt = 0;
   function toast(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 3200); }
 
-  /* ---------- экран «Я не робот» при каждом входе на сайт (до закрытия вкладки) ---------- */
-  (function gate() {
-    let passed = false;
-    try { passed = sessionStorage.getItem('sl.human') === '1'; } catch (e) { passed = false; }
-    if (passed) return;
+  /* ---------- экран «Я не робот»: при каждом входе на сайт и повторно каждые 10 минут ---------- */
+  const HUMAN_TTL = 10 * 60 * 1000;
+  function humanAt() { try { return +sessionStorage.getItem('sl.humanAt') || 0; } catch (e) { return 0; } }
+  function showGate(again) {
+    if (document.querySelector('.human-gate')) return;
+    if (modal) closeAuth(true);
     const g = document.createElement('div');
     g.className = 'human-gate';
     g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'hgTitle');
     g.innerHTML = '<div class="hg-card"><span class="logo-mark hg-logo" aria-hidden="true"></span>' +
-      '<h2 id="hgTitle">Добро пожаловать в Слайдер</h2><p>Подтвердите, что вы человек, чтобы продолжить.</p>' + robotHtml() +
-      '<div class="form-msg err" role="alert"></div></div>';
+      '<h2 id="hgTitle">' + (again ? 'Вы ещё здесь?' : 'Добро пожаловать в Слайдер') + '</h2>' +
+      '<p>' + (again ? 'Прошло 10 минут — подтвердите, что вы человек. Ваши ответы сохранены.' : 'Подтвердите, что вы человек, чтобы продолжить.') + '</p>' + robotHtml() +
+      '<div class="form-msg err" role="alert"></div><a class="hg-rules" href="rules.html">Правила и конфиденциальность</a></div>';
     document.body.appendChild(g);
     document.documentElement.classList.add('gated');
     const robot = setupRobot(g);
     const msg = g.querySelector('.form-msg');
     const done = () => {
-      try { sessionStorage.setItem('sl.human', '1'); } catch (e) { /* ignore */ }
+      try { sessionStorage.setItem('sl.humanAt', String(Date.now())); } catch (e) { /* ignore */ }
       g.classList.add('out');
       document.documentElement.classList.remove('gated');
-      setTimeout(() => g.remove(), 450);
+      setTimeout(() => g.remove(), 500);
     };
     const btn = g.querySelector('#robotBtn');
     if (btn) {
       new MutationObserver(() => {
         if (!btn.classList.contains('done')) return;
         if (robot.ok()) setTimeout(done, 350);
-        else { const wait = Math.max(0, 1600 - 0); setTimeout(() => { if (robot.ok()) done(); else msg.textContent = 'Не удалось подтвердить. Обновите страницу.'; }, wait); }
+        else setTimeout(() => { if (robot.ok()) done(); else msg.textContent = 'Не удалось подтвердить. Обновите страницу.'; }, 1600);
       }).observe(btn, { attributes: true, attributeFilter: ['class'] });
       setTimeout(() => btn.focus(), 50);
     } else {
-      // Turnstile: ждём токен
       const iv = setInterval(() => { if (robot.ok()) { clearInterval(iv); done(); } }, 300);
     }
-  })();
+  }
+  if (Date.now() - humanAt() >= HUMAN_TTL) showGate(false);
+  setInterval(() => { if (humanAt() && Date.now() - humanAt() >= HUMAN_TTL) showGate(true); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && humanAt() && Date.now() - humanAt() >= HUMAN_TTL) showGate(true); });
 
   renderUser(global.Auth.user);
   global.Auth.onChange(u => { renderUser(u); if (menu) { menu.remove(); menu = null; } if (u && modal && pending) closeAuth(); });

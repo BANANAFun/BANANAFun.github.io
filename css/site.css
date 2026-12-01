@@ -434,11 +434,11 @@ img.ava-lg { object-fit: cover; }
 
 /* QR в контактах */
 #contactList { display: flex; gap: 20px; align-items: stretch; flex-wrap: wrap; }
-.contact-list { flex: 1; min-width: 260px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; align-content: start; }
+.contact-list { flex: 1; min-width: min(260px, 100%); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 14px; align-content: start; }
 .qr-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); text-decoration: none; color: var(--mute); font-size: 13px; transition: transform .25s, box-shadow .25s; }
 .qr-card:hover { transform: translateY(-4px) rotate(-1deg); box-shadow: var(--shadow-lg); }
 .qr-card img { width: 180px; height: auto; border-radius: 22px; display: block; }
-@media (max-width: 560px) { #contactList { flex-direction: column; } .qr-card { align-self: center; } }
+@media (max-width: 560px) { #contactList { flex-direction: column; } .qr-card { align-self: center; } .contact-list { width: 100%; } }
 
 /* экран «Я не робот» */
 .human-gate { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: radial-gradient(600px 400px at 30% 20%, color-mix(in srgb, var(--accent) 25%, transparent), transparent 70%), radial-gradient(500px 400px at 80% 80%, color-mix(in srgb, var(--accent2) 22%, transparent), transparent 70%), color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(14px); transition: opacity .4s; }
@@ -450,3 +450,47 @@ img.ava-lg { object-fit: cover; }
 .hg-logo::before { left: 13px; top: 18px; width: 20px; height: 4px; }
 .hg-logo::after { left: 13px; top: 29px; width: 26px; height: 4px; }
 html.gated body { overflow: hidden; }
+
+/* ===== плавность в стиле Apple ===== */
+:root { --ease-out: cubic-bezier(.16, 1, .3, 1); }
+.js-anim .reveal { transition-duration: 1s; transition-timing-function: var(--ease-out); transform: translateY(40px) scale(.98); filter: blur(6px); transition-property: opacity, transform, filter; }
+.js-anim .reveal.in { filter: none; transform: none; }
+.words .w { display: inline-block; opacity: 0; transform: translateY(.45em); filter: blur(10px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out), filter .9s var(--ease-out); transition-delay: var(--wd, 0s); }
+.words.in .w { opacity: 1; transform: none; filter: none; }
+.hero h1.words { animation: none; }
+.grad .w { background: inherit; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero h1 .grad.words, .hero h1 .grad { display: inline; }
+.mock-wrap, .hero .container > div:first-child, .blobs { will-change: transform, opacity; }
+.btn { transition: filter .3s var(--ease-out), background .3s, transform .3s var(--ease-out), box-shadow .3s var(--ease-out); }
+.btn:hover { transform: translateY(-1px); }
+.feature, .type, .step-card, .ai-card, .cmp, .checklist li, .contact, .qr-card { transition-duration: .5s !important; transition-timing-function: var(--ease-out) !important; }
+.modal { animation: pop .5s var(--ease-out); }
+@keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.96); filter: blur(4px); } }
+
+/* ===== мини-игра ===== */
+.game { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
+.g-hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--mute); }
+.g-hud b { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
+.g-stage { position: relative; height: 440px; background: linear-gradient(180deg, var(--bg), color-mix(in srgb, var(--soft) 60%, var(--bg))); touch-action: none; cursor: none; }
+.g-stage canvas { display: block; }
+.g-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 24px; background: color-mix(in srgb, var(--panel) 72%, transparent); backdrop-filter: blur(10px); transition: opacity .5s var(--ease-out), transform .5s var(--ease-out); cursor: default; }
+.g-overlay.hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.g-title { font: 800 30px/1.1 var(--font-head); letter-spacing: -.02em; }
+.g-text { margin: 0; color: var(--mute); max-width: 460px; }
+@media (max-width: 560px) { .g-stage { height: 380px; } .g-hud { padding: 12px 14px; font-size: 14px; } }
+
+/* ===== правила ===== */
+.doc { max-width: 860px; }
+.doc-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+.doc-summary div { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; font-size: 14.5px; color: var(--ink2); box-shadow: var(--shadow); }
+.doc-summary span { display: block; font-size: 24px; margin-bottom: 6px; }
+.doc-sec { margin-bottom: 18px; line-height: 1.65; }
+.doc-sec h2 { font-size: 20px; margin: 22px 0 8px; }
+.doc-sec h2:first-child { margin-top: 0; }
+.doc-sec ol, .doc-sec ul { padding-left: 22px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.doc-sec p { margin: 0 0 10px; color: var(--ink2); }
+.danger-zone { border-top: 1px dashed var(--line); padding-top: 12px; }
+.danger-zone .link { color: var(--err); }
+.hg-rules { font-size: 12.5px; color: var(--mute); }
+@media (max-width: 700px) { .doc-summary { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .words .w { opacity: 1; transform: none; filter: none; } }
