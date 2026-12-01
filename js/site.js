@@ -219,11 +219,11 @@
   let tt = 0;
   function toast(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 3200); }
 
-  /* ---------- экран «Я не робот» при входе на сайт (запоминается на 7 дней) ---------- */
+  /* ---------- экран «Я не робот» при каждом входе на сайт (до закрытия вкладки) ---------- */
   (function gate() {
-    let passed = 0;
-    try { passed = +localStorage.getItem('sl.human') || 0; } catch (e) { passed = Date.now(); }
-    if (Date.now() - passed < 7 * 864e5) return;
+    let passed = false;
+    try { passed = sessionStorage.getItem('sl.human') === '1'; } catch (e) { passed = false; }
+    if (passed) return;
     const g = document.createElement('div');
     g.className = 'human-gate';
     g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'hgTitle');
@@ -235,7 +235,7 @@
     const robot = setupRobot(g);
     const msg = g.querySelector('.form-msg');
     const done = () => {
-      try { localStorage.setItem('sl.human', String(Date.now())); } catch (e) { /* ignore */ }
+      try { sessionStorage.setItem('sl.human', '1'); } catch (e) { /* ignore */ }
       g.classList.add('out');
       document.documentElement.classList.remove('gated');
       setTimeout(() => g.remove(), 450);
