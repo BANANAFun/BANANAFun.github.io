@@ -66,15 +66,17 @@
   function spawn() {
     const level = 1 + elapsed / 20;
     const r = Math.random();
-    const badChance = 0.36 + Math.min(0.18, elapsed / 300) + (camp > 2 ? 0.25 : 0);
-    const kind = r < 0.04 ? GOLD : r < badChance ? BAD[(Math.random() * BAD.length) | 0] : GOOD[(Math.random() * GOOD.length) | 0];
+    const badChance = 0.36 + Math.min(0.18, elapsed / 300) + (camp > 2 ? 0.15 : 0);
+    const kind = r < 0.04 ? GOLD : r < badChance ? BAD[Math.random() < 0.5 ? 0 : (Math.random() * BAD.length) | 0] : GOOD[(Math.random() * GOOD.length) | 0];
     const bad = BAD.indexOf(kind) >= 0;
     ctx.font = '600 14px Inter, system-ui, sans-serif';
     const w = ctx.measureText(kind.t).width + 52;
     const minX = w / 2 + 10, maxX = W - w / 2 - 10;
-    // «вода» и фейки появляются над папкой (с небольшим разбросом), факты — в случайном месте поля
-    const x = bad ? player.x + (Math.random() - 0.5) * Math.min(260, W * 0.35) : minX + Math.random() * (maxX - minX);
-    items.push({ k: kind, bad, w, h: 34, x: Math.max(minX, Math.min(maxX, x)), y: -30, vx: 0, vy: (70 + Math.random() * 40) * level, rot: (Math.random() - 0.5) * 0.3, t: 0, home: bad ? 0.9 + Math.random() * 0.8 + Math.min(1, elapsed / 60) : 0 });
+    // Только «Вода» целится в папку — один раз, ещё за кадром, и с большим промахом (честно).
+    // Дальше всё падает строго вниз, ничего не сворачивает в полёте.
+    const aimed = kind === BAD[0];
+    const x = aimed ? player.x + (Math.random() * 2 - 1) * Math.min(160, W * 0.25) : minX + Math.random() * (maxX - minX);
+    items.push({ k: kind, bad, w, h: 34, x: Math.max(minX, Math.min(maxX, x)), y: -30, vy: (70 + Math.random() * 40) * level, rot: (Math.random() - 0.5) * 0.3, t: 0 });
   }
 
   function burst(x, y, color, n) {
@@ -100,13 +102,6 @@
 
     const py = H - 40;
     items = items.filter(it => {
-      if (it.home) {
-        // плавно сворачивает к папке, пока не опустится слишком низко
-        const dx = player.x - it.x;
-        const want = Math.max(-1, Math.min(1, dx / 120)) * 160 * it.home;
-        if (it.y < py - 60) it.vx += (want - it.vx) * Math.min(1, dt * 2.5);
-        it.x = Math.max(it.w / 2 + 6, Math.min(W - it.w / 2 - 6, it.x + it.vx * dt));
-      }
       it.y += it.vy * dt; it.t += dt;
       const hit = it.y + it.h / 2 >= py - 4 && it.y - it.h / 2 <= py + 26 && Math.abs(it.x - player.x) < (it.w + player.w) / 2 - 8;
       if (hit) {
