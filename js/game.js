@@ -42,7 +42,7 @@
   }
 
   function start() {
-    state = 'play'; score = 0; lives = 3; items = []; parts = []; floats = []; elapsed = 0; spawnT = 0;
+    state = 'play'; score = 0; lives = 3; items = []; parts = []; floats = []; elapsed = 0; spawnT = 0; camp = 0;
     player.x = player.target = W / 2;
     ui.overlay.classList.add('hide');
     hud();
@@ -66,11 +66,15 @@
   function spawn() {
     const level = 1 + elapsed / 20;
     const r = Math.random();
-    const kind = r < 0.04 ? GOLD : r < 0.36 + Math.min(0.18, elapsed / 300) ? BAD[(Math.random() * BAD.length) | 0] : GOOD[(Math.random() * GOOD.length) | 0];
+    const badChance = 0.36 + Math.min(0.18, elapsed / 300) + (camp > 2 ? 0.25 : 0);
+    const kind = r < 0.04 ? GOLD : r < badChance ? BAD[(Math.random() * BAD.length) | 0] : GOOD[(Math.random() * GOOD.length) | 0];
     const bad = BAD.indexOf(kind) >= 0;
     ctx.font = '600 14px Inter, system-ui, sans-serif';
     const w = ctx.measureText(kind.t).width + 52;
-    items.push({ k: kind, bad, w, h: 34, x: 20 + Math.random() * (W - 40 - w) + w / 2, y: -30, vy: (70 + Math.random() * 40) * level, rot: (Math.random() - 0.5) * 0.3, t: 0 });
+    const minX = w / 2 + 10, maxX = W - w / 2 - 10;
+    // «вода» и фейки появляются над папкой (с небольшим разбросом), факты — в случайном месте поля
+    const x = bad ? player.x + (Math.random() - 0.5) * Math.min(260, W * 0.35) : minX + Math.random() * (maxX - minX);
+    items.push({ k: kind, bad, w, h: 34, x: Math.max(minX, Math.min(maxX, x)), y: -30, vx: 0, vy: (70 + Math.random() * 40) * level, rot: (Math.random() - 0.5) * 0.3, t: 0, home: bad ? 0.9 + Math.random() * 0.8 + Math.min(1, elapsed / 60) : 0 });
   }
 
   function burst(x, y, color, n) {
@@ -86,13 +90,23 @@
     if (keys.ArrowLeft || keys.a) player.target -= sp;
     if (keys.ArrowRight || keys.d) player.target += sp;
     player.target = Math.max(player.w / 2, Math.min(W - player.w / 2, player.target));
+    const prevX = player.x;
     player.x += (player.target - player.x) * Math.min(1, dt * 14);
+    // сколько секунд игрок стоит почти на месте
+    camp = Math.abs(player.x - prevX) < 40 * dt ? camp + dt : Math.max(0, camp - dt * 2);
 
     spawnT -= dt;
     if (spawnT <= 0) { spawn(); spawnT = Math.max(0.38, 1.05 - elapsed / 60); }
 
     const py = H - 40;
     items = items.filter(it => {
+      if (it.home) {
+        // плавно сворачивает к папке, пока не опустится слишком низко
+        const dx = player.x - it.x;
+        const want = Math.max(-1, Math.min(1, dx / 120)) * 160 * it.home;
+        if (it.y < py - 60) it.vx += (want - it.vx) * Math.min(1, dt * 2.5);
+        it.x = Math.max(it.w / 2 + 6, Math.min(W - it.w / 2 - 6, it.x + it.vx * dt));
+      }
       it.y += it.vy * dt; it.t += dt;
       const hit = it.y + it.h / 2 >= py - 4 && it.y - it.h / 2 <= py + 26 && Math.abs(it.x - player.x) < (it.w + player.w) / 2 - 8;
       if (hit) {
@@ -109,7 +123,7 @@
     shake = Math.max(0, shake - dt);
     if (lives <= 0) over();
   }
-  let bump = 0, shake = 0;
+  let bump = 0, shake = 0, camp = 0;
 
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
