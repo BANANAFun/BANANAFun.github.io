@@ -313,3 +313,5 @@ code { background: var(--soft); border-radius: 4px; padding: 0 4px; font-size: .
 .file-tip { border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: var(--panel); }
 .file-tip ol { margin: 8px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .file-tip span { color: var(--mute); font-size: 13.5px; }
+
+.nav-right { display: flex; gap: 8px; }

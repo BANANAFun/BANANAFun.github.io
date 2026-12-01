@@ -85,10 +85,11 @@
     main.innerHTML =
       '<div class="wiz-top"><span><span class="kind">' + K.em + ' ' + K.name + '</span> · вопрос ' + (st.pos + 1) + ' из ' + qs.length + '</span><button class="link" id="chType">Сменить тип</button></div>' +
       '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
-      '<h2 class="q-title">' + esc(q.q) + '</h2>' + (q.hint ? '<p class="q-hint">' + esc(q.hint) + '</p>' : '<p class="q-hint">' + (q.type === 'multi' ? 'Можно выбрать несколько.' : q.required ? '' : 'Можно пропустить.') + '</p>') +
+      '<h2 class="q-title">' + esc(q.q) + '</h2>' + (q.hint ? '<p class="q-hint">' + esc(q.hint) + '</p>' : '<p class="q-hint">' + (q.type === 'multi' ? 'Можно выбрать несколько.' : '') + '</p>') +
       body + '<div class="form-msg err" id="qErr" role="alert"></div>' +
       '<div class="wiz-nav"><button class="btn ghost" id="back"' + (st.pos === 0 ? ' disabled' : '') + '>← Назад</button>' +
-      '<button class="btn primary" id="next">' + (st.pos === qs.length - 1 ? 'Готово' : 'Далее →') + '</button></div>';
+      '<span class="nav-right">' + (q.id !== 'topic' ? '<button class="btn ghost" id="skip" title="Нейросеть решит сама">Пропустить</button>' : '') +
+      '<button class="btn primary" id="next">' + (st.pos === qs.length - 1 ? 'Готово' : 'Далее →') + '</button></span></div>';
 
     main.querySelector('#chType').addEventListener('click', () => { st.kind = null; history.replaceState(null, '', location.pathname); render(); });
     main.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
@@ -113,6 +114,14 @@
     }
     main.querySelector('#back').addEventListener('click', () => { st.pos = Math.max(0, st.pos - 1); render(); });
     main.querySelector('#next').addEventListener('click', next);
+    const sk = main.querySelector('#skip');
+    if (sk) sk.addEventListener('click', () => {
+      st.answers[q.id] = '';
+      st.skipped = st.skipped || {};
+      st.skipped[q.id] = true;
+      st.pos++;
+      render();
+    });
 
     function next() {
       const val = value(q);
@@ -123,6 +132,7 @@
         if (isNaN(n) || n < (q.min || 0) || n > (q.max || 1e9)) { main.querySelector('#qErr').textContent = 'Введите число от ' + q.min + ' до ' + q.max + '.'; return; }
       }
       if (q.def !== undefined && (st.answers[q.id] === undefined || st.answers[q.id] === '')) st.answers[q.id] = q.def;
+      if (st.skipped) delete st.skipped[q.id];
       st.pos++;
       render();
     }
@@ -130,6 +140,7 @@
 
   /* ---------- боковая панель: ответы и промпт ---------- */
   function label(q, v) {
+    if (st.skipped && st.skipped[q.id]) return 'пропущено';
     if (Array.isArray(v)) return v.length ? v.map(x => (q.options.find(o => o.v === x) || { l: x }).l).join(', ') : '—';
     if (q.options) { const o = q.options.find(x => x.v === v); return o ? o.l : (v || '—'); }
     const s = String(v || '—');
