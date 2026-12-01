@@ -9,11 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=10">
+<link rel="stylesheet" href="css/site.css?v=11">
 </head>
 <body data-page="home">
 
 <section class="hero">
+  <div class="blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
   <div class="container">
     <div>
       <span class="eyebrow"><b>Бесплатно</b> Для школьников и студентов</span>
@@ -25,10 +26,13 @@
       </div>
       <div class="trust"><span>Готовые .pptx и .docx</span><span>Факты из Википедии</span><span>Для школ и вузов Казахстана</span></div>
     </div>
-    <div class="chat-mock" aria-hidden="true">
+    <div class="mock-wrap" aria-hidden="true">
+    <span class="chip c1">📊 Презентация.pptx</span><span class="chip c2">📄 Реферат.docx</span><span class="chip c3">✓ Факты из Википедии</span>
+    <div class="chat-mock">
       <div class="cm-head"><i></i><i></i><i></i><span>Claude</span></div>
-      <div class="cm-msg me"><b>Ваш промпт</b>Ты — опытный преподаватель. Напиши реферат на тему «Возобновляемая энергетика в России», 15 страниц, 2 главы. Главный источник фактов — Википедия…</div>
-      <div class="cm-msg ai"><b>Ответ нейросети</b><span class="ln" style="width:92%"></span><span class="ln" style="width:80%"></span><span class="ln" style="width:86%"></span><span class="ln" style="width:58%"></span><em>Источник: ru.wikipedia.org/wiki/…</em></div>
+      <div class="cm-msg me"><b>Ваш промпт</b><span id="typeText">Ты — опытный преподаватель. Создай реферат на тему «Абай Кунанбаев и его вклад в культуру», 15 страниц, файл Word. Главный источник фактов — Википедия…</span><span class="caret"></span></div>
+      <div class="cm-msg ai"><b>Ответ нейросети</b><span class="ln" style="width:92%"></span><span class="ln" style="width:80%"></span><span class="ln" style="width:86%"></span><span class="ln" style="width:58%"></span><em>Источник: ru.wikipedia.org/wiki/…</em><span class="file-ready">📄 Реферат_Абай.docx — <u>Скачать</u></span></div>
+    </div>
     </div>
   </div>
 </section>
@@ -150,8 +154,9 @@
   </div>
 </section>
 
-<script src="js/config.js?v=10"></script>
-<script src="js/auth.js?v=10"></script>
-<script src="js/site.js?v=10"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/auth.js?v=11"></script>
+<script src="js/site.js?v=11"></script>
+<script src="js/anim.js?v=11"></script>
 </body>
 </html>
