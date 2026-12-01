@@ -494,3 +494,101 @@ html.gated body { overflow: hidden; }
 .hg-rules { font-size: 12.5px; color: var(--mute); }
 @media (max-width: 700px) { .doc-summary { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .words .w { opacity: 1; transform: none; filter: none; } }
+
+/* =====================================================================
+   Стиль «Конспект»: бумажный фон, чернила, синяя ручка и жёлтый маркер.
+   Перекрывает старую фиолетовую тему. Без градиентов.
+   ===================================================================== */
+:root {
+  --bg: #F7F6F1; --bg2: #ECEAE2; --panel: #FFFFFF; --ink: #14161C; --ink2: #2C2F38; --mute: #4A4D57; --line: #E4E1D8;
+  --accent: #2340E8; --accent2: #2340E8; --accent-ink: #FFFFFF; --soft: #F1EFE8; --marker: #FFE15C; --picked: #FFF8D6;
+  --field: #FBFAF7; --ok: #0E8A5F; --err: #B42318;
+  --shadow: 0 1px 0 rgba(20, 22, 28, .04); --shadow-lg: 0 24px 50px -24px rgba(20, 22, 28, .3);
+  --font-head: "Onest", "Inter", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121318; --bg2: #1C1E25; --panel: #1A1C23; --ink: #F2F1EC; --ink2: #D5D4CE; --mute: #A7A9B2; --line: #2B2E37;
+    --accent: #8FA2FF; --accent2: #8FA2FF; --accent-ink: #121318; --soft: #23252D; --marker: #E3C537; --picked: #2D2915;
+    --field: #15171D; --ok: #3DD39A; --err: #FF8A80;
+    --shadow: none; --shadow-lg: 0 24px 50px -24px rgba(0, 0, 0, .7); color-scheme: dark;
+  }
+}
+body { background: var(--bg); }
+h1, h2, h3, .g-title { font-family: var(--font-head); }
+
+/* шапка и логотип */
+.site-header { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+.logo-mark { background: var(--ink); box-shadow: none; border-radius: 9px; }
+.logo-mark::before { background: var(--marker); }
+.logo-mark::after { background: var(--bg); opacity: 1; }
+.nav a.on { color: var(--ink); background: var(--bg2); }
+.user-btn .ava, .profile .ava-lg { background: var(--ink); color: var(--marker); }
+
+/* кнопки: плоские, без бликов и свечения */
+.btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.btn.primary::after { display: none; }
+.btn.lg.primary { animation: none; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: var(--panel); border-color: #D6D2C6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.ghost { border-color: var(--line); } }
+.header-right .btn.primary { background: var(--ink); color: var(--bg); }
+
+/* первый экран */
+.blobs { display: none; }
+.hero h1 { font-weight: 800; letter-spacing: -.035em; line-height: 1.03; }
+.grad, .grad .w { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: inherit !important; animation: none !important; }
+.grad { box-shadow: inset 0 -.34em 0 var(--marker); padding: 0 4px; }
+.eyebrow { box-shadow: none; border-color: #D6D2C6; }
+.eyebrow b { background: var(--accent); color: var(--accent-ink); }
+.chat-mock { border-radius: 18px; box-shadow: var(--shadow-lg); }
+.cm-msg.me { background: var(--ink); color: var(--bg); }
+.cm-msg.ai { background: var(--field); border: 1px solid var(--line); }
+.caret { background: var(--marker); }
+.chip { box-shadow: var(--shadow-lg); }
+
+/* секции */
+.section-head h2 { font-weight: 800; letter-spacing: -.03em; }
+.feature, .type, .ai-card, .contact, .qr-card, .tool, .box { box-shadow: none; }
+.feature .ic, .item .ic, .contact .ci { background: var(--soft); color: var(--ink); }
+.cmp { background: var(--panel); }
+.cmp.good { border: 2px solid var(--ink); background: var(--panel); box-shadow: 6px 6px 0 var(--marker); }
+.cmp.good .lbl { color: var(--accent); }
+.steps { gap: 20px; }
+.step-card, .steps .step-card { background: transparent; border: 0; border-top: 2px solid var(--ink); border-radius: 0; padding: 18px 0 0; }
+.step-card::before { content: counter(st, decimal-leading-zero); width: auto; height: auto; display: block; background: none; color: var(--accent); font: 800 15px var(--font-head); margin-bottom: 10px; border-radius: 0; }
+.step-card:hover { transform: none; box-shadow: none; }
+.type:hover, .contact:hover { border-color: var(--ink); }
+.ai-card.rec { border: 2px solid var(--ink); }
+.badge { background: var(--marker); color: #14161C; }
+.checklist li { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 16px 0 16px 40px; }
+.checklist li:last-child { border-bottom: 1px solid var(--line); }
+.checklist li::before { left: 0; top: 15px; }
+.checklist li:hover { transform: none; box-shadow: none; }
+.banner { background: var(--ink) !important; background-image: none !important; color: var(--bg); animation: none !important; }
+.banner .btn { background: var(--marker); color: #14161C; }
+
+/* анкета */
+.progress i { background: var(--ink); }
+.opt[aria-pressed="true"] { border: 2px solid var(--ink); background: var(--picked); }
+.opt[aria-pressed="true"] .mk { border: 5px solid var(--ink); background: var(--marker); }
+.opt[aria-pressed="true"] .mk::after { display: none; }
+.opt.multi[aria-pressed="true"] .mk { border-width: 2px; background: var(--ink); }
+.opt.multi[aria-pressed="true"] .mk::after { display: block; }
+.wiz-top .kind { color: var(--ink); }
+.tip { background: var(--picked); }
+.file-tip { background: var(--panel); border-color: var(--ink); }
+
+/* кабинет, проверка, игра */
+.tabs2 button.on { background: var(--ink); color: var(--bg); }
+.human-gate { background: color-mix(in srgb, var(--bg) 90%, transparent); }
+.hg-card { box-shadow: var(--shadow-lg); }
+.robot.done .rb { border-color: var(--ok); background: var(--ok); }
+.game { box-shadow: none; }
+.g-stage { background: var(--field); }
+.modal { box-shadow: var(--shadow-lg); }
+.demo-note { background: var(--picked); color: var(--ink2); }
+.kicker { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.type .em { width: 46px; height: 46px; border-radius: 12px; background: var(--soft); display: flex !important; align-items: center; justify-content: center; color: var(--ink); font-size: 0; margin-bottom: 6px; }
+.type:hover .em { animation: none; }

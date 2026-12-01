@@ -32,7 +32,7 @@
   function renderPick() {
     root.innerHTML = '<div class="wiz-pick">' + Object.keys(KINDS).map(k => {
       const K = KINDS[k];
-      return '<button class="type" data-kind="' + k + '"><span class="em">' + K.em + '</span><b>' + K.name + '</b><span>' + K.desc + '</span></button>';
+      return '<button class="type" data-kind="' + k + '"><span class="em">' + K.icon + '</span><b>' + K.name + '</b><span>' + K.desc + '</span></button>';
     }).join('') + '</div>';
     let draft = null;
     try { draft = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { draft = null; }
@@ -89,7 +89,7 @@
     }
     const pct = Math.round(st.pos / qs.length * 100);
     main.innerHTML =
-      '<div class="wiz-top"><span><span class="kind">' + K.em + ' ' + K.name + '</span> · вопрос ' + (st.pos + 1) + ' из ' + qs.length + '</span><button class="link" id="chType">Сменить тип</button></div>' +
+      '<div class="wiz-top"><span><span class="kind">' + K.name + '</span> · вопрос ' + (st.pos + 1) + ' из ' + qs.length + '</span><button class="link" id="chType">Сменить тип</button></div>' +
       '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
       '<h2 class="q-title">' + esc(q.q) + '</h2>' + (q.hint ? '<p class="q-hint">' + esc(q.hint) + '</p>' : '<p class="q-hint">' + (q.type === 'multi' ? 'Можно выбрать несколько.' : '') + '</p>') +
       body + '<div class="form-msg err" id="qErr" role="alert"></div>' +

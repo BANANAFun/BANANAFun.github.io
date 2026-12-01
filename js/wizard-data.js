@@ -45,6 +45,14 @@
   const titleQ = when => ({ id: 'titleData', q: 'Данные для титульного листа', hint: 'Можно пропустить — нейросеть оставит поля для заполнения.', type: 'textarea', when,
     placeholder: 'Учебное заведение: …\nКафедра / класс: …\nФИО: …\nГруппа: …\nПреподаватель: …\nГород, год: Алматы, 2026' });
 
+  const ICONS = {
+    essay: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path>',
+    presentation: '<rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"></path>',
+    report: '<rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path>',
+    composition: '<path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path>',
+    coursework: '<path d="M3 9l9-5 9 5-9 5z"></path><path d="M7 11v5c3 2 7 2 10 0v-5M21 9v6"></path>',
+    tickets: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"></path><path d="M10 7v10" stroke-dasharray="2 2"></path>'
+  };
   /* ---------- типы работ ---------- */
   const KINDS = {
     presentation: {
@@ -493,5 +501,6 @@
     return clean(out);
   }
 
+  Object.keys(KINDS).forEach(k => { KINDS[k].icon = '<svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[k] + '</svg>'; });
   global.WizardData = { KINDS, START, END };
 })(window);

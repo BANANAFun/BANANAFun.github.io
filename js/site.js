@@ -207,10 +207,10 @@
   const contactBox = document.getElementById('contactList');
   if (contactBox) {
     const list = [];
-    if (C.telegram) list.push(['✈️', 'Автор в Telegram', '@' + C.telegram + ' · по всем вопросам', 'https://t.me/' + encodeURIComponent(C.telegram)]);
-    if (C.whatsapp) list.push(['💬', 'WhatsApp', '+' + C.whatsapp, 'https://wa.me/' + encodeURIComponent(C.whatsapp)]);
-    if (C.email) list.push(['✉️', 'Почта', C.email, 'mailto:' + C.email]);
-    if (C.instagram) list.push(['📷', 'Instagram', '@' + C.instagram, 'https://instagram.com/' + encodeURIComponent(C.instagram)]);
+    if (C.telegram) list.push(['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2.5M21 4l-3 16-7.5-6.5M21 4L9 13.5v5.5l3-3.5"></path></svg>', 'Автор в Telegram', '@' + C.telegram + ' · по всем вопросам', 'https://t.me/' + encodeURIComponent(C.telegram)]);
+    if (C.whatsapp) list.push(['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>', 'WhatsApp', '+' + C.whatsapp, 'https://wa.me/' + encodeURIComponent(C.whatsapp)]);
+    if (C.email) list.push(['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>', 'Почта', C.email, 'mailto:' + C.email]);
+    if (C.instagram) list.push(['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle></svg>', 'Instagram', '@' + C.instagram, 'https://instagram.com/' + encodeURIComponent(C.instagram)]);
     if (list.length) {
       contactBox.innerHTML = (C.telegram && C.telegramQr ? '<a class="qr-card" href="https://t.me/' + encodeURIComponent(C.telegram) + '" target="_blank" rel="noopener"><img src="' + esc(C.telegramQr) + '" alt="QR-код Telegram @' + esc(C.telegram) + '" width="180" height="194"><span>Наведите камеру телефона</span></a>' : '') + '<div class="contact-list">' + list.map(c => '<a class="contact" href="' + esc(c[3]) + '" target="_blank" rel="noopener"><span class="ci">' + c[0] + '</span><span><b>' + esc(c[1]) + '</b>' + esc(c[2]) + '</span></a>').join('') + '</div>';
     } else { const sec = document.getElementById('contacts'); if (sec) sec.hidden = true; }
