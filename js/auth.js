@@ -171,6 +171,21 @@
     }
   }
 
+  function smallDataUrl(blob, size) {
+    return new Promise((res, rej) => {
+      const u = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = c.height = size;
+        c.getContext('2d').drawImage(img, 0, 0, size, size);
+        URL.revokeObjectURL(u);
+        res(c.toDataURL('image/jpeg', 0.75));
+      };
+      img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('картинка не открылась')); };
+      img.src = u;
+    });
+  }
+
   // Аватарка: blob (уже обрезанный и уменьшенный) или null — удалить свою и вернуться к фото из Telegram / инициалам.
   async function setAvatar(blob) {
     if (!user) throw new Error('Нужно войти');
@@ -180,10 +195,13 @@
       let url = null;
       if (blob) {
         const up = await sb.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' });
-        if (up.error) throw new Error(ruError(up.error.message));
-        url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+        if (!up.error) url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+        else if (/bucket not found|row-level security|policy|not found|unauthorized/i.test(up.error.message)) {
+          // Хранилище в Supabase не настроено — сохраняем маленькую копию (96×96) прямо в профиле.
+          url = await smallDataUrl(blob, 96);
+        } else throw new Error(ruError(up.error.message));
       } else {
-        await sb.storage.from('avatars').remove([path]);
+        try { await sb.storage.from('avatars').remove([path]); } catch (e) { /* хранилища может не быть */ }
       }
       const { data, error } = await sb.auth.updateUser({ data: { custom_avatar: url } });
       if (error) throw new Error(ruError(error.message));
