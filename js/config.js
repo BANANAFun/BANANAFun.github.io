@@ -6,7 +6,7 @@ window.SITE_CONFIG = {
   // true — показать кнопку «Войти через Google» (сначала включите Google в Supabase: Authentication → Providers)
   GOOGLE_LOGIN: false,
   // Имя Telegram-бота для входа через Telegram (без @), например 'slider_login_bot'. Пусто — кнопки нет. См. README.
-  TELEGRAM_BOT: '',
+  TELEGRAM_BOT: 'slider_kz_bot',
   // Ключ Cloudflare Turnstile (капча «Я не робот»). Пусто — простая встроенная проверка. См. README.
   TURNSTILE_SITE_KEY: '',
   // Контакты на главной (пустые не показываются)
