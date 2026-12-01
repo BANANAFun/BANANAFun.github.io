@@ -418,3 +418,35 @@ img.ava-lg { object-fit: cover; }
 .contact b { display: block; }
 .contact span span, .contact > span:last-child { color: var(--mute); font-size: 14px; }
 .contact b { color: var(--ink); font-size: 15.5px; }
+
+/* «Я не робот» */
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.ts-box { min-height: 65px; display: flex; justify-content: center; }
+.robot { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); cursor: pointer; font: inherit; color: var(--ink); text-align: left; }
+.robot:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.robot .rb { position: relative; width: 26px; height: 26px; border: 2px solid var(--mute); border-radius: 6px; background: var(--panel); flex: none; display: grid; place-items: center; transition: border-color .2s, background .2s; }
+.robot .rt { flex: 1; font-weight: 600; }
+.robot .rl { font-size: 10.5px; line-height: 1.2; color: var(--mute); text-align: center; }
+.robot.busy .rb { border-color: transparent; border-top-color: var(--accent); border-right-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+.robot.done .rb { border-color: var(--ok); background: var(--ok); animation: press .3s ease; }
+.robot.done .rb i { width: 12px; height: 7px; border: 3px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* QR в контактах */
+#contactList { display: flex; gap: 20px; align-items: stretch; flex-wrap: wrap; }
+.contact-list { flex: 1; min-width: 260px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; align-content: start; }
+.qr-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); text-decoration: none; color: var(--mute); font-size: 13px; transition: transform .25s, box-shadow .25s; }
+.qr-card:hover { transform: translateY(-4px) rotate(-1deg); box-shadow: var(--shadow-lg); }
+.qr-card img { width: 180px; height: auto; border-radius: 22px; display: block; }
+@media (max-width: 560px) { #contactList { flex-direction: column; } .qr-card { align-self: center; } }
+
+/* экран «Я не робот» */
+.human-gate { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: radial-gradient(600px 400px at 30% 20%, color-mix(in srgb, var(--accent) 25%, transparent), transparent 70%), radial-gradient(500px 400px at 80% 80%, color-mix(in srgb, var(--accent2) 22%, transparent), transparent 70%), color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(14px); transition: opacity .4s; }
+.human-gate.out { opacity: 0; pointer-events: none; }
+.hg-card { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-lg); padding: 30px 26px; text-align: center; display: flex; flex-direction: column; gap: 12px; animation: pop .35s ease-out; }
+.hg-card h2 { font-size: 22px; }
+.hg-card p { margin: 0 0 6px; color: var(--mute); }
+.hg-logo { width: 52px; height: 52px; border-radius: 16px; align-self: center; }
+.hg-logo::before { left: 13px; top: 18px; width: 20px; height: 4px; }
+.hg-logo::after { left: 13px; top: 29px; width: 26px; height: 4px; }
+html.gated body { overflow: hidden; }

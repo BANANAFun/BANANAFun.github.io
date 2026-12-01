@@ -60,7 +60,7 @@
         '<label class="field">Почта<input name="email" type="email" autocomplete="email" required></label>' +
         '<label class="field">Пароль<input name="password" type="password" autocomplete="current-password" required></label>' +
         '<div class="row-between"><label class="check"><input type="checkbox" name="remember" checked> Запомнить меня</label><button type="button" class="link" data-go="reset">Забыли пароль?</button></div>' +
-        '<button class="btn primary lg" type="submit">Войти</button>',
+        '{{ROBOT}}<button class="btn primary lg" type="submit">Войти</button>',
         foot: 'Нет аккаунта? <button type="button" class="link" data-go="signup">Зарегистрироваться</button>' },
       signup: { h: 'Регистрация', sub: reason || 'Сохраняйте промпты и открывайте их с любого устройства.', body:
         (tgBot ? '<div class="tg-box" id="tgLogin"></div><p class="tg-note">Через Telegram — в один клик, без пароля</p>' + (google ? '' : '<div class="divider">или по почте</div>') : '') + google +
@@ -68,11 +68,11 @@
         '<label class="field">Почта<input name="email" type="email" autocomplete="email" required></label>' +
         '<label class="field">Пароль<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Минимум 8 символов"></label>' +
         '<label class="check"><input type="checkbox" name="remember" checked> Запомнить меня</label>' +
-        '<button class="btn primary lg" type="submit">Создать аккаунт</button>',
+        '{{ROBOT}}<button class="btn primary lg" type="submit">Создать аккаунт</button>',
         foot: 'Уже есть аккаунт? <button type="button" class="link" data-go="login">Войти</button>' },
       reset: { h: 'Восстановление пароля', sub: 'Пришлём на почту ссылку для смены пароля.', body:
         '<label class="field">Почта<input name="email" type="email" autocomplete="email" required></label>' +
-        '<button class="btn primary lg" type="submit">Отправить ссылку</button>',
+        '{{ROBOT}}<button class="btn primary lg" type="submit">Отправить ссылку</button>',
         foot: '<button type="button" class="link" data-go="login">Назад ко входу</button>' },
       newpass: { h: 'Новый пароль', sub: 'Придумайте новый пароль для аккаунта.', body:
         '<label class="field">Новый пароль<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>' +
@@ -82,7 +82,7 @@
     modal.className = 'modal-back';
     modal.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="x" type="button" aria-label="Закрыть">×</button>' +
       '<h2 id="authTitle">' + T.h + '</h2><p class="sub">' + esc(T.sub) + '</p>' + (mode !== 'newpass' ? demo : '') +
-      '<form novalidate>' + T.body + '<div class="form-msg" role="alert"></div></form>' +
+      '<form novalidate>' + T.body.replace('{{ROBOT}}', robotHtml()) + '<div class="form-msg" role="alert"></div></form>' +
       (T.foot ? '<div class="switch">' + T.foot + '</div>' : '') + '</div>';
     document.body.appendChild(modal);
     const form = modal.querySelector('form'), msg = modal.querySelector('.form-msg');
@@ -90,6 +90,7 @@
     modal.addEventListener('mousedown', e => { if (e.target === modal) closeAuth(); });
     modal.querySelector('.x').addEventListener('click', () => closeAuth());
     modal.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { const p = pending; pending = null; openAuth(b.dataset.go); pending = p; }));
+    const robot = setupRobot(modal);
     const tgBox = modal.querySelector('#tgLogin');
     if (tgBox) {
       global.onTelegramAuth = async tgUser => {
@@ -115,16 +116,20 @@
       const btn = form.querySelector('[type=submit]');
       const d = Object.fromEntries(new FormData(form));
       d.remember = !!form.querySelector('[name=remember]') && form.querySelector('[name=remember]').checked;
-      msg.className = 'form-msg'; msg.textContent = ''; btn.disabled = true;
+      msg.className = 'form-msg'; msg.textContent = '';
+      if (robot && !robot.ok()) { msg.className = 'form-msg err'; msg.textContent = 'Подтвердите, что вы не робот'; return; }
+      if (robot) d.captchaToken = robot.token();
+      delete d.website;
+      btn.disabled = true;
       try {
         if (mode === 'login') { await global.Auth.signIn(d); toast('Вы вошли в аккаунт'); closeAuth(); }
         else if (mode === 'signup') {
           const r = await global.Auth.signUp(d);
           if (r.confirm) { msg.className = 'form-msg ok'; msg.textContent = 'Почти готово! Откройте письмо и подтвердите почту.'; btn.disabled = false; return; }
           toast('Аккаунт создан. Добро пожаловать!'); closeAuth();
-        } else if (mode === 'reset') { await global.Auth.resetPassword(d.email); msg.className = 'form-msg ok'; msg.textContent = 'Письмо отправлено. Проверьте почту.'; }
+        } else if (mode === 'reset') { await global.Auth.resetPassword(d.email, d.captchaToken); msg.className = 'form-msg ok'; msg.textContent = 'Письмо отправлено. Проверьте почту.'; }
         else if (mode === 'newpass') { await global.Auth.setNewPassword(d.password); toast('Пароль изменён'); closeAuth(); }
-      } catch (err) { msg.className = 'form-msg err'; msg.textContent = err.message; }
+      } catch (err) { msg.className = 'form-msg err'; msg.textContent = err.message; if (robot) robot.reset(); }
       btn.disabled = false;
     });
   }
@@ -133,6 +138,52 @@
     if (!silent && pending) { const p = pending; pending = null; p(global.Auth.user); }
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (modal) closeAuth(); if (menu) { menu.remove(); menu = null; } } });
+
+  /* ---------- «Я не робот» ----------
+   * С ключом Cloudflare Turnstile (SITE_CONFIG.TURNSTILE_SITE_KEY) — настоящая капча, токен проверяет Supabase.
+   * Без ключа — встроенная проверка: галочка, скрытое поле-ловушка для ботов и минимальное время заполнения. */
+  const TS_KEY = (global.SITE_CONFIG || {}).TURNSTILE_SITE_KEY;
+  function robotHtml() {
+    if (TS_KEY) return '<div class="ts-box" id="tsBox"></div>';
+    return '<input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<button type="button" class="robot" id="robotBtn" role="checkbox" aria-checked="false">' +
+      '<span class="rb"><i></i></span><span class="rt">Я не робот</span><span class="rl">Проверка<br>Слайдер</span></button>';
+  }
+  function loadTurnstile() {
+    if (global.turnstile) return Promise.resolve(global.turnstile);
+    if (loadTurnstile.p) return loadTurnstile.p;
+    loadTurnstile.p = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      sc.async = true; sc.onload = () => res(global.turnstile); sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+    return loadTurnstile.p;
+  }
+  function setupRobot(root) {
+    const ts = root.querySelector('#tsBox');
+    if (ts) {
+      let token = '', wid = null;
+      loadTurnstile().then(t => { wid = t.render(ts, { sitekey: TS_KEY, language: 'ru', theme: 'auto', callback: v => { token = v; }, 'expired-callback': () => { token = ''; } }); })
+        .catch(() => { ts.textContent = 'Не удалось загрузить проверку. Обновите страницу.'; });
+      return { ok: () => !!token, token: () => token, reset: () => { token = ''; if (global.turnstile && wid !== null) global.turnstile.reset(wid); } };
+    }
+    const btn = root.querySelector('#robotBtn');
+    if (!btn) return null;
+    const started = Date.now();
+    let checked = false;
+    btn.addEventListener('click', () => {
+      if (checked || btn.classList.contains('busy')) return;
+      btn.classList.add('busy');
+      setTimeout(() => { btn.classList.remove('busy'); btn.classList.add('done'); btn.setAttribute('aria-checked', 'true'); checked = true; }, 700 + Math.random() * 500);
+    });
+    const hp = root.querySelector('.hp');
+    return {
+      ok: () => checked && !(hp && hp.value) && Date.now() - started > 1500,
+      token: () => undefined,
+      reset: () => {}
+    };
+  }
 
   // Требует вход: открывает окно и ждёт результата. Возвращает пользователя или null.
   function requireAuth(reason) {
@@ -153,12 +204,12 @@
   const contactBox = document.getElementById('contactList');
   if (contactBox) {
     const list = [];
-    if (C.telegram) list.push(['✈️', 'Telegram', '@' + C.telegram, 'https://t.me/' + encodeURIComponent(C.telegram)]);
+    if (C.telegram) list.push(['✈️', 'Автор в Telegram', '@' + C.telegram + ' · по всем вопросам', 'https://t.me/' + encodeURIComponent(C.telegram)]);
     if (C.whatsapp) list.push(['💬', 'WhatsApp', '+' + C.whatsapp, 'https://wa.me/' + encodeURIComponent(C.whatsapp)]);
     if (C.email) list.push(['✉️', 'Почта', C.email, 'mailto:' + C.email]);
     if (C.instagram) list.push(['📷', 'Instagram', '@' + C.instagram, 'https://instagram.com/' + encodeURIComponent(C.instagram)]);
     if (list.length) {
-      contactBox.innerHTML = list.map(c => '<a class="contact" href="' + esc(c[3]) + '" target="_blank" rel="noopener"><span class="ci">' + c[0] + '</span><span><b>' + esc(c[1]) + '</b>' + esc(c[2]) + '</span></a>').join('');
+      contactBox.innerHTML = (C.telegram && C.telegramQr ? '<a class="qr-card" href="https://t.me/' + encodeURIComponent(C.telegram) + '" target="_blank" rel="noopener"><img src="' + esc(C.telegramQr) + '" alt="QR-код Telegram @' + esc(C.telegram) + '" width="180" height="194"><span>Наведите камеру телефона</span></a>' : '') + '<div class="contact-list">' + list.map(c => '<a class="contact" href="' + esc(c[3]) + '" target="_blank" rel="noopener"><span class="ci">' + c[0] + '</span><span><b>' + esc(c[1]) + '</b>' + esc(c[2]) + '</span></a>').join('') + '</div>';
     } else { const sec = document.getElementById('contacts'); if (sec) sec.hidden = true; }
   }
 
@@ -167,6 +218,41 @@
   document.body.appendChild(toastEl);
   let tt = 0;
   function toast(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 3200); }
+
+  /* ---------- экран «Я не робот» при входе на сайт (запоминается на 7 дней) ---------- */
+  (function gate() {
+    let passed = 0;
+    try { passed = +localStorage.getItem('sl.human') || 0; } catch (e) { passed = Date.now(); }
+    if (Date.now() - passed < 7 * 864e5) return;
+    const g = document.createElement('div');
+    g.className = 'human-gate';
+    g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'hgTitle');
+    g.innerHTML = '<div class="hg-card"><span class="logo-mark hg-logo" aria-hidden="true"></span>' +
+      '<h2 id="hgTitle">Добро пожаловать в Слайдер</h2><p>Подтвердите, что вы человек, чтобы продолжить.</p>' + robotHtml() +
+      '<div class="form-msg err" role="alert"></div></div>';
+    document.body.appendChild(g);
+    document.documentElement.classList.add('gated');
+    const robot = setupRobot(g);
+    const msg = g.querySelector('.form-msg');
+    const done = () => {
+      try { localStorage.setItem('sl.human', String(Date.now())); } catch (e) { /* ignore */ }
+      g.classList.add('out');
+      document.documentElement.classList.remove('gated');
+      setTimeout(() => g.remove(), 450);
+    };
+    const btn = g.querySelector('#robotBtn');
+    if (btn) {
+      new MutationObserver(() => {
+        if (!btn.classList.contains('done')) return;
+        if (robot.ok()) setTimeout(done, 350);
+        else { const wait = Math.max(0, 1600 - 0); setTimeout(() => { if (robot.ok()) done(); else msg.textContent = 'Не удалось подтвердить. Обновите страницу.'; }, wait); }
+      }).observe(btn, { attributes: true, attributeFilter: ['class'] });
+      setTimeout(() => btn.focus(), 50);
+    } else {
+      // Turnstile: ждём токен
+      const iv = setInterval(() => { if (robot.ok()) { clearInterval(iv); done(); } }, 300);
+    }
+  })();
 
   renderUser(global.Auth.user);
   global.Auth.onChange(u => { renderUser(u); if (menu) { menu.remove(); menu = null; } if (u && modal && pending) closeAuth(); });

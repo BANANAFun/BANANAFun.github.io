@@ -37,3 +37,7 @@ window.SITE_CONFIG = {
 ## Контакты
 
 Заполните `CONTACTS` в `js/config.js` — блок «Контакты» на главной появится автоматически.
+
+## «Я не робот»
+
+Сейчас работает встроенная проверка (галочка + ловушка для ботов). Для настоящей защиты: создайте бесплатный виджет Cloudflare Turnstile (dash.cloudflare.com → Turnstile, домен `bananafun.github.io`), впишите **Site Key** в `TURNSTILE_SITE_KEY` в `js/config.js`, а **Secret Key** — в Supabase: Authentication → Attack Protection → Enable CAPTCHA → Turnstile.

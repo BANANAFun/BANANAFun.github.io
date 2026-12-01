@@ -7,9 +7,12 @@ window.SITE_CONFIG = {
   GOOGLE_LOGIN: false,
   // Имя Telegram-бота для входа через Telegram (без @), например 'slider_login_bot'. Пусто — кнопки нет. См. README.
   TELEGRAM_BOT: '',
+  // Ключ Cloudflare Turnstile (капча «Я не робот»). Пусто — простая встроенная проверка. См. README.
+  TURNSTILE_SITE_KEY: '',
   // Контакты на главной (пустые не показываются)
   CONTACTS: {
-    telegram: '',   // имя без @, например 'slider_support'
+    telegram: 'BANAN4UN',   // автор, по всем вопросам (имя без @)
+    telegramQr: 'img/tg-qr.png',
     email: '',      // например 'help@example.com'
     whatsapp: '',   // номер в формате 77011234567
     instagram: ''   // имя без @

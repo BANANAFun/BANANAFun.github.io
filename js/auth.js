@@ -77,7 +77,7 @@
 
   function needSb() { if (MODE === 'supabase' && !sb) throw new Error('Сервис входа не загрузился. Проверьте интернет и обновите страницу'); }
 
-  async function signUp({ name, email, password, remember }) {
+  async function signUp({ name, email, password, remember, captchaToken }) {
     needSb();
     email = (email || '').trim().toLowerCase(); name = (name || '').trim();
     if (!name) throw new Error('Введите имя');
@@ -85,7 +85,7 @@
     if ((password || '').length < 8) throw new Error('Пароль — минимум 8 символов');
     markRemember(remember !== false);
     if (MODE === 'supabase') {
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: location.origin + location.pathname } });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: location.origin + location.pathname, captchaToken } });
       if (error) throw new Error(ruError(error.message));
       if (!data.session) return { confirm: true };
       return { user: fromSb(data.user) };
@@ -99,14 +99,14 @@
     return { user };
   }
 
-  async function signIn({ email, password, remember }) {
+  async function signIn({ email, password, remember, captchaToken }) {
     needSb();
     email = (email || '').trim().toLowerCase();
     if (!validEmail(email)) throw new Error('Неверный адрес почты');
     if (!password) throw new Error('Введите пароль');
     markRemember(remember !== false);
     if (MODE === 'supabase') {
-      const { error } = await sb.auth.signInWithPassword({ email, password });
+      const { error } = await sb.auth.signInWithPassword({ email, password, options: { captchaToken } });
       if (error) throw new Error(ruError(error.message));
       return { user };
     }
@@ -149,12 +149,12 @@
     setUser(null);
   }
 
-  async function resetPassword(email) {
+  async function resetPassword(email, captchaToken) {
     needSb();
     email = (email || '').trim().toLowerCase();
     if (!validEmail(email)) throw new Error('Неверный адрес почты');
     if (MODE !== 'supabase') throw new Error('В демо-режиме восстановление пароля недоступно: аккаунт хранится только в этом браузере');
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'account.html' });
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'account.html', captchaToken });
     if (error) throw new Error(ruError(error.message));
   }
 
@@ -194,7 +194,8 @@
       [/failed to fetch|network/i, 'Нет связи с сервером, проверьте интернет'],
       [/provider is not enabled/i, 'Этот способ входа не включён в настройках Supabase'],
       [/invalid api key|no api key|apikey/i, 'Ошибка настройки сайта: неверный ключ Supabase'],
-      [/signups not allowed/i, 'Регистрация временно закрыта']
+      [/signups not allowed/i, 'Регистрация временно закрыта'],
+      [/captcha/i, 'Проверка «Я не робот» не пройдена, попробуйте ещё раз']
     ];
     for (const [re, t] of map) if (re.test(m)) return t;
     return m;
