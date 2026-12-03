@@ -63,7 +63,7 @@
     menu = document.createElement('div');
     menu.className = 'menu'; menu.setAttribute('role', 'menu');
     menu.innerHTML = '<div class="who"><b>' + esc(u.name) + '</b>' + esc(u.email) + '</div>' +
-      '<a href="account.html" role="menuitem">Личный кабинет</a><a href="prompts.html" role="menuitem">Новый промпт</a>' +
+      '<a href="account.html" role="menuitem">Личный кабинет</a><a href="prompts.html" role="menuitem">Новый промпт</a>' + (localStorage.getItem('sl.isAdmin') === u.id ? '<a href="admin.html" role="menuitem">Админ-панель</a>' : '') +
       '<button type="button" id="logoutBtn" role="menuitem">Выйти</button>';
     header.appendChild(menu);
     menu.querySelector('#logoutBtn').addEventListener('click', async () => { await global.Auth.signOut(); toggleMenu(); toast('Вы вышли из аккаунта'); });

@@ -311,7 +311,9 @@
     mode: MODE, ready,
     get user() { return user; },
     onChange(fn) { listeners.push(fn); },
-    signUp, signIn, signInGoogle, signInTelegram, signOut, setAvatar, resetPassword, updateProfile, changePassword,
+    signUp, signIn, signInGoogle, signInTelegram, signOut, setAvatar,
+    async accessToken() { if (MODE !== 'supabase' || !sb) return null; const { data } = await sb.auth.getSession(); return data.session ? data.session.access_token : null; },
+    get supabaseUrl() { return cfg.SUPABASE_URL; }, get anonKey() { return cfg.SUPABASE_ANON_KEY; }, resetPassword, updateProfile, changePassword,
     async setNewPassword(p) {
       if ((p || '').length < 8) throw new Error('Пароль — минимум 8 символов');
       const { error } = await sb.auth.updateUser({ password: p }); if (error) throw new Error(ruError(error.message));

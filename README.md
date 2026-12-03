@@ -41,3 +41,10 @@ window.SITE_CONFIG = {
 ## «Я не робот»
 
 Сейчас работает встроенная проверка (галочка + ловушка для ботов). Для настоящей защиты: создайте бесплатный виджет Cloudflare Turnstile (dash.cloudflare.com → Turnstile, домен `bananafun.github.io`), впишите **Site Key** в `TURNSTILE_SITE_KEY` в `js/config.js`, а **Secret Key** — в Supabase: Authentication → Attack Protection → Enable CAPTCHA → Turnstile.
+
+## Админ-панель (admin.html)
+
+1. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**, имя `admin-users`, код из `supabase/functions/admin-users/index.ts` → **Deploy**.
+2. В настройках функции `admin-users` выключите **Verify JWT** (токен проверяет сама функция).
+3. Откройте https://bananafun.github.io/admin.html, войдите — страница покажет **ваш ID**.
+4. Supabase → **Edge Functions** → **Secrets**: `ADMIN_USER_IDS` = этот ID (несколько — через запятую).
