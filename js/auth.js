@@ -42,7 +42,7 @@
     const m = u.user_metadata || {};
     const tg = m.provider === 'telegram';
     return { id: u.id, email: tg ? (m.telegram_username ? '@' + m.telegram_username : 'Telegram') : u.email, provider: tg ? 'telegram' : 'email',
-      name: m.name || m.full_name || (u.email || '').split('@')[0], avatar: m.custom_avatar || m.avatar_url || null, customAvatar: !!m.custom_avatar, created: u.created_at };
+      name: m.name || m.full_name || (u.email || '').split('@')[0], avatar: m.custom_avatar || m.avatar_url || null, customAvatar: !!m.custom_avatar, telegramLinked: tg || !!(u.app_metadata && u.app_metadata.telegram_id), created: u.created_at };
   }
   async function initSupabase() {
     await loadScript(SB_SRC);
@@ -150,6 +150,25 @@
     const { error } = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: 'magiclink' });
     if (error) throw new Error(ruError(error.message));
     return { user };
+  }
+
+  // Привязка Telegram к уже вошедшему аккаунту (например, зарегистрированному по почте).
+  async function linkTelegram(tgUser) {
+    needSb();
+    const { data: sess } = await sb.auth.getSession();
+    const token = sess.session && sess.session.access_token;
+    if (!token) throw new Error('Нужно войти');
+    let res;
+    try {
+      res = await fetch(cfg.SUPABASE_URL + '/functions/v1/telegram-auth', {
+        method: 'POST', headers: { 'content-type': 'application/json', apikey: cfg.SUPABASE_ANON_KEY, 'x-link-token': token }, body: JSON.stringify(tgUser)
+      });
+    } catch (e) { throw new Error('Нет связи с сервером, проверьте интернет'); }
+    const j = await res.json().catch(() => ({}));
+    if (res.status === 409) throw new Error('Этот Telegram уже привязан к другому аккаунту');
+    if (!res.ok || !j.linked) throw new Error('Не удалось привязать Telegram (код ' + res.status + (j.error ? ': ' + j.error : '') + ')');
+    const { data } = await sb.auth.refreshSession();
+    setUser(fromSb(data && data.user));
   }
 
   async function signOut() {
@@ -320,7 +339,7 @@
     mode: MODE, ready,
     get user() { return user; },
     onChange(fn) { listeners.push(fn); },
-    signUp, signIn, signInGoogle, signInTelegram, signOut, setAvatar,
+    signUp, signIn, signInGoogle, signInTelegram, linkTelegram, signOut, setAvatar,
     // Записывает действие пользователя (для статистики и розыгрышей). Ошибки молча игнорируются.
     async track(kind, meta) {
       try {

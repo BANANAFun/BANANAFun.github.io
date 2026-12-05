@@ -661,3 +661,7 @@ img.ava { object-fit: cover; display: block; }
 .adm-rank { font: 800 20px var(--font-head); width: 60px; }
 .adm-score { font: 800 18px var(--font-head); }
 .adm-top td { background: color-mix(in srgb, var(--marker) 14%, transparent); }
+
+.tg-link { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.tg-link p { margin: 0; }
+.tg-linked { color: var(--ok) !important; }

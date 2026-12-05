@@ -27,6 +27,9 @@
           (Auth.mode === 'local' ? '<label class="field">Текущий пароль<input name="current" type="password" autocomplete="current-password"></label>' : '') +
           '<label class="field">Новый пароль<input name="next" type="password" autocomplete="new-password" minlength="8" placeholder="Минимум 8 символов"></label>' +
           '<button class="btn ghost sm" type="submit">Изменить пароль</button><div class="form-msg" id="passMsg"></div></form></details>') +
+        (Auth.mode === 'supabase' && (window.SITE_CONFIG || {}).TELEGRAM_BOT ? (u.telegramLinked
+          ? '<p class="em tg-linked">Telegram привязан — можно входить через него.</p>'
+          : '<div class="tg-link"><b>Привяжите Telegram</b><p class="em">Тогда вход через Telegram откроет этот же аккаунт.</p><div id="tgLink"></div><div class="form-msg" id="tgLinkMsg"></div></div>') : '') +
         '<button class="btn danger sm" id="logout">Выйти из аккаунта</button>' +
         '<div class="danger-zone"><button class="link" id="wipe">Удалить все мои промпты</button>' +
         '<p class="em">Удалить аккаунт полностью — напишите <a href="https://t.me/BANAN4UN" target="_blank" rel="noopener">@BANAN4UN</a>. <a href="rules.html#privacy">Как мы храним данные</a></p></div>' +
@@ -43,6 +46,22 @@
       try { await Auth.updateProfile({ name: e.target.name.value }); Site.toast('Имя сохранено'); }
       catch (err) { m.className = 'form-msg err'; m.textContent = err.message; }
     });
+    const tgBox = root.querySelector('#tgLink');
+    if (tgBox) {
+      window.onTelegramLink = async tgUser => {
+        const m = root.querySelector('#tgLinkMsg');
+        m.className = 'form-msg'; m.textContent = 'Привязываем…';
+        try { await Auth.linkTelegram(tgUser); Site.toast('Telegram привязан'); }
+        catch (e) { m.className = 'form-msg err'; m.textContent = e.message; }
+      };
+      const sc = document.createElement('script');
+      sc.async = true; sc.src = 'https://telegram.org/js/telegram-widget.js?22';
+      sc.setAttribute('data-telegram-login', window.SITE_CONFIG.TELEGRAM_BOT);
+      sc.setAttribute('data-size', 'medium'); sc.setAttribute('data-radius', '10'); sc.setAttribute('data-userpic', 'false');
+      sc.setAttribute('data-lang', 'ru'); sc.setAttribute('data-request-access', 'write');
+      sc.setAttribute('data-onauth', 'onTelegramLink(user)');
+      tgBox.appendChild(sc);
+    }
     const avaIn = root.querySelector('#avaInput');
     avaIn.addEventListener('change', async () => {
       const f = avaIn.files && avaIn.files[0];
@@ -125,9 +144,9 @@
   }
 
   let last = null;
-  Auth.ready.then(() => { const u = Auth.user; last = u ? u.id + u.name + (u.avatar || '') : ''; u ? render(u) : gate(); });
+  Auth.ready.then(() => { const u = Auth.user; last = u ? u.id + u.name + (u.avatar || '') + (u.telegramLinked ? 1 : 0) : ''; u ? render(u) : gate(); });
   Auth.onChange(u => {
-    const key = u ? u.id + u.name + (u.avatar || '') : '';
+    const key = u ? u.id + u.name + (u.avatar || '') + (u.telegramLinked ? 1 : 0) : '';
     if (key === last) return; last = key;
     Auth.ready.then(() => { u ? render(u) : gate(); });
   });

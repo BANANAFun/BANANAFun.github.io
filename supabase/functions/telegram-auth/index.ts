@@ -1,19 +1,23 @@
 // Вход через Telegram для сайта Слайдер.
-// Проверяет подпись данных от Telegram Login Widget токеном бота и выдаёт одноразовую ссылку входа Supabase.
-// Секрет TELEGRAM_BOT_TOKEN задаётся в Supabase: Edge Functions → Secrets. Токен бота в код не вставлять.
+// 1) Вход: проверяет подпись данных Telegram Login Widget токеном бота и выдаёт одноразовый токен входа Supabase.
+//    Ищет аккаунт, к которому привязан этот Telegram (app_metadata.telegram_id); если такого нет — создаёт новый.
+// 2) Привязка: если в заголовке x-link-token передан токен вошедшего пользователя, Telegram привязывается к его аккаунту.
+// Секрет TELEGRAM_BOT_TOKEN задаётся в Supabase: Edge Functions → Secrets. Verify JWT у функции выключен: подпись проверяется здесь.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
 const BOT_TOKEN = Deno.env.get('TELEGRAM_BOT_TOKEN') ?? '';
 const ALLOWED_ORIGINS = ['https://bananafun.github.io', 'http://localhost:8765'];
 const MAX_AGE_SEC = 24 * 60 * 60;
+const AUTO_DOMAIN = '@telegram.bananafun.github.io';
 
 function cors(origin: string | null) {
   const o = origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
   return {
     'Access-Control-Allow-Origin': o,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-link-token',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Vary': 'Origin'
+    'Vary': 'Origin',
+    'Content-Type': 'application/json'
   };
 }
 
@@ -40,32 +44,87 @@ async function verify(data: Record<string, unknown>): Promise<boolean> {
   return diff === 0 && age >= 0 && age < MAX_AGE_SEC;
 }
 
+// deno-lint-ignore no-explicit-any
+async function allUsers(admin: any) {
+  // deno-lint-ignore no-explicit-any
+  const out: any[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    out.push(...data.users);
+    if (data.users.length < 1000) break;
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
-  const headers = { ...cors(req.headers.get('origin')), 'Content-Type': 'application/json' };
+  const headers = cors(req.headers.get('origin'));
   if (req.method === 'OPTIONS') return new Response('ok', { headers });
-  if (req.method !== 'POST') return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers });
+  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
+  if (req.method !== 'POST') return reply({ error: 'Method not allowed' }, 405);
 
   let tg: Record<string, unknown>;
-  try { tg = await req.json(); } catch { return new Response(JSON.stringify({ error: 'Bad request' }), { status: 400, headers }); }
-  if (!(await verify(tg))) return new Response(JSON.stringify({ error: 'Telegram signature check failed' }), { status: 401, headers });
+  try { tg = await req.json(); } catch { return reply({ error: 'Bad request' }, 400); }
+  if (!(await verify(tg))) return reply({ error: 'Telegram signature check failed' }, 401);
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { autoRefreshToken: false, persistSession: false }
   });
   const id = String(tg.id);
-  const email = `tg${id}@telegram.bananafun.github.io`;
-  const name = [tg.first_name, tg.last_name].filter(Boolean).join(' ') || (tg.username ? '@' + tg.username : 'Пользователь Telegram');
-  const meta = { name, provider: 'telegram', telegram_id: id, telegram_username: tg.username ?? null, avatar_url: tg.photo_url ?? null };
+  const username = (tg.username as string) ?? null;
+  const name = [tg.first_name, tg.last_name].filter(Boolean).join(' ') || (username ? '@' + username : 'Пользователь Telegram');
+  const photo = (tg.photo_url as string) ?? null;
 
-  // Создаём пользователя при первом входе (если уже есть — ошибку игнорируем).
-  await admin.auth.admin.createUser({ email, email_confirm: true, user_metadata: meta });
+  let users;
+  try { users = await allUsers(admin); } catch (e) { return reply({ error: String(e) }, 500); }
+  // deno-lint-ignore no-explicit-any
+  const linked = users.find((u: any) => String(u.app_metadata?.telegram_id ?? '') === id);
 
-  const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email });
-  if (error || !data?.properties?.hashed_token) {
-    return new Response(JSON.stringify({ error: error?.message ?? 'Could not create session' }), { status: 500, headers });
+  // ---- Привязка Telegram к аккаунту вошедшего пользователя ----
+  const linkToken = req.headers.get('x-link-token');
+  if (linkToken) {
+    const { data: me, error } = await admin.auth.getUser(linkToken);
+    if (error || !me?.user) return reply({ error: 'bad_link_token' }, 401);
+    if (linked && linked.id !== me.user.id) {
+      // Telegram уже привязан к другому аккаунту. Если это автоматически созданный аккаунт — отвязываем его.
+      if (!String(linked.email ?? '').endsWith(AUTO_DOMAIN)) return reply({ error: 'already_linked' }, 409);
+      await admin.auth.admin.updateUserById(linked.id, { app_metadata: { ...linked.app_metadata, telegram_id: null } });
+    }
+    const m = me.user.user_metadata ?? {};
+    await admin.auth.admin.updateUserById(me.user.id, {
+      app_metadata: { ...me.user.app_metadata, telegram_id: id },
+      user_metadata: { ...m, telegram_username: username, avatar_url: m.avatar_url || photo }
+    });
+    return reply({ linked: true });
   }
-  // Обновляем имя и аватар, если они поменялись в Telegram.
-  if (data.user) await admin.auth.admin.updateUserById(data.user.id, { user_metadata: { ...data.user.user_metadata, ...meta } });
 
-  return new Response(JSON.stringify({ token_hash: data.properties.hashed_token }), { headers });
+  // ---- Вход ----
+  // deno-lint-ignore no-explicit-any
+  let user: any = linked;
+  if (!user) {
+    const email = `tg${id}${AUTO_DOMAIN}`;
+    // deno-lint-ignore no-explicit-any
+    user = users.find((u: any) => u.email === email);
+    if (!user) {
+      const { data, error } = await admin.auth.admin.createUser({
+        email, email_confirm: true,
+        app_metadata: { telegram_id: id },
+        user_metadata: { name, provider: 'telegram', telegram_id: id, telegram_username: username, avatar_url: photo }
+      });
+      if (error || !data?.user) return reply({ error: error?.message ?? 'create failed' }, 500);
+      user = data.user;
+    } else {
+      await admin.auth.admin.updateUserById(user.id, { app_metadata: { ...user.app_metadata, telegram_id: id } });
+    }
+  }
+
+  // Обновляем @username и фото из Telegram (имя и свою аватарку не трогаем).
+  const um = user.user_metadata ?? {};
+  await admin.auth.admin.updateUserById(user.id, {
+    user_metadata: { ...um, telegram_username: username, avatar_url: photo || um.avatar_url || null, ...(um.provider === 'telegram' && !um.name ? { name } : {}) }
+  });
+
+  const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email: user.email });
+  if (error || !data?.properties?.hashed_token) return reply({ error: error?.message ?? 'Could not create session' }, 500);
+  return reply({ token_hash: data.properties.hashed_token });
 });
