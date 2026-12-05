@@ -59,6 +59,7 @@
   }
 
   function over() {
+    if (window.Auth && Auth.track) Auth.track('game', { score });
     state = 'over';
     const rec = score > best;
     if (rec) { best = score; try { localStorage.setItem('sl.game.best', String(best)); } catch (e) { /* ignore */ } }

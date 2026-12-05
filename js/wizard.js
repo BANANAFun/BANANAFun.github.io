@@ -47,7 +47,7 @@
   }
   function start(kind) {
     const keep = { topic: st.answers.topic, subject: st.answers.subject, level: st.answers.level };
-    st = { kind, answers: {}, pos: 0, done: false, savedId: null };
+    st = { kind, answers: {}, pos: 0, done: false, savedId: null, tracked: false };
     Object.keys(keep).forEach(k => { if (keep[k]) st.answers[k] = keep[k]; });
     history.replaceState(null, '', '?type=' + kind);
     render();
@@ -192,6 +192,7 @@
   }
 
   function renderDone() {
+    if (!st.tracked) { st.tracked = true; Auth.track('prompt_done', { kind: st.kind }); }
     const main = document.getElementById('wizMain');
     main.innerHTML = '<div class="progress"><i style="width:100%"></i></div><div class="done-card"><div class="big">🎉</div><h2 class="q-title">Промпт готов!</h2>' +
       '<p class="q-hint">Скопируйте его, откройте нейросеть и вставьте промпт в окно чата.</p>' +
@@ -222,6 +223,7 @@
 
   /* ---------- действия ---------- */
   async function copy() {
+    Auth.track('prompt_copy', { kind: st.kind });
     const p = prompt();
     try { await navigator.clipboard.writeText(p); Site.toast('Промпт скопирован'); }
     catch (e) {
@@ -237,7 +239,7 @@
     try {
       const rec = await Store.save({ id: st.savedId || undefined, kind: 'prompt', title: K.name + ': ' + (st.answers.topic || 'без темы'), data: { kind: st.kind, answers: st.answers, prompt: prompt() } });
       st.savedId = rec.id; saveDraft();
-      Site.toast('Промпт сохранён в кабинете');
+      Auth.track('prompt_save', { kind: st.kind }); Site.toast('Промпт сохранён в кабинете');
     } catch (e) { Site.toast('Не удалось сохранить: ' + e.message); }
   }
 

@@ -312,6 +312,19 @@
     get user() { return user; },
     onChange(fn) { listeners.push(fn); },
     signUp, signIn, signInGoogle, signInTelegram, signOut, setAvatar,
+    // Записывает действие пользователя (для статистики и розыгрышей). Ошибки молча игнорируются.
+    async track(kind, meta) {
+      try {
+        if (MODE !== 'supabase' || !sb || !user) return;
+        if (kind === 'visit') {
+          const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Almaty' });
+          const key = 'sl.visit.' + user.id;
+          if (ls.get(key, '') === day) return;
+          ls.set(key, day);
+        }
+        await sb.from('activity').insert({ kind, meta: meta || {} });
+      } catch (e) { /* таблицы может не быть — не мешаем работе сайта */ }
+    },
     async accessToken() { if (MODE !== 'supabase' || !sb) return null; const { data } = await sb.auth.getSession(); return data.session ? data.session.access_token : null; },
     get supabaseUrl() { return cfg.SUPABASE_URL; }, get anonKey() { return cfg.SUPABASE_ANON_KEY; }, resetPassword, updateProfile, changePassword,
     async setNewPassword(p) {

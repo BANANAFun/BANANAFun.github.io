@@ -52,6 +52,28 @@ Deno.serve(async (req) => {
   const { data: rows } = await admin.from('items').select('user_id').limit(100000);
   (rows ?? []).forEach((r: { user_id: string }) => { counts[r.user_id] = (counts[r.user_id] ?? 0) + 1; });
 
+  // Активность за период (для розыгрыша). Очки: активный день +10; собранный промпт +5 (не больше 5 в день); сохранённый +2 (не больше 3 в день).
+  let body: { from?: string; to?: string } = {};
+  try { body = await req.json(); } catch { body = {}; }
+  const isDay = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Almaty' });
+  const to = isDay(body.to) ? body.to! : today;
+  const from = isDay(body.from) ? body.from! : new Date(Date.now() - 29 * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Asia/Almaty' });
+  const act: Record<string, { days: Set<string>; done: Record<string, number>; saves: Record<string, number>; copies: number; games: number; last: string | null }> = {};
+  let activityReady = true;
+  const { data: arows, error: aerr } = await admin.from('activity').select('user_id, kind, day, created_at').gte('day', from).lte('day', to).limit(200000);
+  if (aerr) activityReady = false;
+  (arows ?? []).forEach((r: { user_id: string; kind: string; day: string; created_at: string }) => {
+    const a = act[r.user_id] ??= { days: new Set(), done: {}, saves: {}, copies: 0, games: 0, last: null };
+    a.days.add(r.day);
+    if (r.kind === 'prompt_done') a.done[r.day] = (a.done[r.day] ?? 0) + 1;
+    if (r.kind === 'prompt_save') a.saves[r.day] = (a.saves[r.day] ?? 0) + 1;
+    if (r.kind === 'prompt_copy') a.copies++;
+    if (r.kind === 'game') a.games++;
+    if (!a.last || r.created_at > a.last) a.last = r.created_at;
+  });
+  const sum = (o: Record<string, number>, cap: number) => Object.values(o).reduce((s, n) => s + Math.min(n, cap), 0);
+
   const out = users.map(u => {
     const m = u.user_metadata ?? {};
     const tg = m.provider === 'telegram';
@@ -64,8 +86,14 @@ Deno.serve(async (req) => {
       created_at: u.created_at,
       last_sign_in_at: u.last_sign_in_at ?? null,
       confirmed: !!(u.email_confirmed_at || u.confirmed_at),
-      prompts: counts[u.id] ?? 0
+      prompts: counts[u.id] ?? 0,
+      activity: (() => {
+        const a = act[u.id];
+        if (!a) return { days: 0, done: 0, saves: 0, copies: 0, games: 0, last: null, score: 0 };
+        const done = sum(a.done, 5), saves = sum(a.saves, 3);
+        return { days: a.days.size, done, saves, copies: a.copies, games: a.games, last: a.last, score: a.days.size * 10 + done * 5 + saves * 2 };
+      })()
     };
   });
-  return reply({ users: out, generated_at: new Date().toISOString() });
+  return reply({ users: out, generated_at: new Date().toISOString(), period: { from, to }, activityReady });
 });

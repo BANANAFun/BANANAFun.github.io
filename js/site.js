@@ -287,7 +287,9 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && humanAt() && Date.now() - humanAt() >= HUMAN_TTL) showGate(true); });
 
   renderUser(global.Auth.user);
-  global.Auth.onChange(u => { renderUser(u); if (menu) { menu.remove(); menu = null; } if (u && modal && pending) closeAuth(); });
+  global.Auth.ready.then(() => { if (global.Auth.user) global.Auth.track('visit'); });
+  global.Auth.onChange(u => {
+    if (u) global.Auth.track('visit'); renderUser(u); if (menu) { menu.remove(); menu = null; } if (u && modal && pending) closeAuth(); });
 
   global.Site = { toast, openAuth, requireAuth, esc, initials };
 })(window);

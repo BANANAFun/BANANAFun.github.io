@@ -3,7 +3,9 @@
   'use strict';
   const root = document.getElementById('adminRoot');
   const esc = Site.esc;
-  let users = [], q = '', sort = 'last';
+  let users = [], q = '', sort = 'last', tab = 'contest', period = null, actReady = true;
+  const dayStr = d => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Almaty' });
+  let from = dayStr(new Date(Date.now() - 29 * 864e5)), to = dayStr(new Date());
 
   function msg(html) { root.innerHTML = '<div class="gate box">' + html + '</div>'; }
 
@@ -28,7 +30,8 @@
     try {
       res = await fetch(Auth.supabaseUrl + '/functions/v1/admin-users', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', apikey: Auth.anonKey, authorization: 'Bearer ' + (await Auth.accessToken()) }
+        headers: { 'content-type': 'application/json', apikey: Auth.anonKey, authorization: 'Bearer ' + (await Auth.accessToken()) },
+        body: JSON.stringify({ from, to })
       });
       j = await res.json().catch(() => ({}));
     } catch (e) { msg('<h2>Нет связи с сервером</h2><p>Проверьте интернет и обновите страницу.</p>'); return; }
@@ -43,7 +46,7 @@
     }
     if (!res.ok || !j.users) { msg('<h2>Ошибка</h2><p>' + esc(j.error || ('HTTP ' + res.status)) + '</p>'); return; }
     try { localStorage.setItem('sl.isAdmin', u.id); } catch (e) { /* ignore */ }
-    users = j.users;
+    users = j.users; period = j.period || null; actReady = j.activityReady !== false;
     render(j.generated_at);
   }
 
@@ -60,15 +63,40 @@
         stat(total, 'всего пользователей') + stat(week, 'новых за 7 дней') + stat(today, 'заходили за сутки') +
         stat(tg + ' / ' + (total - tg), 'Telegram / почта') + stat(prompts, 'сохранено промптов') +
       '</div>' +
+      '<div class="tabs2 adm-tabs"><button data-tab="contest"' + (tab === 'contest' ? ' class="on"' : '') + '>Розыгрыш</button><button data-tab="users"' + (tab === 'users' ? ' class="on"' : '') + '>Пользователи</button></div>' +
+      '<div id="tabContest"' + (tab === 'contest' ? '' : ' hidden') + '>' + contestHtml() + '</div>' +
+      '<div id="tabUsers"' + (tab === 'users' ? '' : ' hidden') + '>' +
       '<div class="adm-bar"><label class="field adm-search"><span class="sr">Поиск</span><input id="admQ" type="search" placeholder="Поиск по имени или логину" value="' + esc(q) + '"></label>' +
       '<label class="field"><span class="sr">Сортировка</span><select id="admSort">' +
         opt('last', 'Последний вход') + opt('new', 'Новые сначала') + opt('prompts', 'Больше промптов') + opt('name', 'По имени') +
       '</select></label><button class="btn ghost sm" id="admReload">Обновить</button></div>' +
-      '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Пользователь</th><th>Вход через</th><th>Зарегистрирован</th><th>Последний вход</th><th>Промпты</th></tr></thead><tbody id="admBody"></tbody></table></div>';
+      '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Пользователь</th><th>Вход через</th><th>Зарегистрирован</th><th>Последний вход</th><th>Промпты</th></tr></thead><tbody id="admBody"></tbody></table></div></div>';
+    root.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; render(at); }));
+    const fi = root.querySelector('#cFrom'), ti = root.querySelector('#cTo');
+    if (fi) { fi.addEventListener('change', () => { from = fi.value; load(); }); ti.addEventListener('change', () => { to = ti.value; load(); }); }
+    root.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => {
+      const n = +b.dataset.range; to = dayStr(new Date()); from = dayStr(new Date(Date.now() - (n - 1) * 864e5)); load();
+    }));
     root.querySelector('#admQ').addEventListener('input', e => { q = e.target.value; rows(); });
     root.querySelector('#admSort').addEventListener('change', e => { sort = e.target.value; rows(); });
     root.querySelector('#admReload').addEventListener('click', load);
     rows();
+  }
+  function contestHtml() {
+    if (!actReady) return '<div class="box adm-note"><b>Таблица активности ещё не создана.</b> Выполните в Supabase → SQL Editor последний блок из <code>supabase.sql</code> («Активность пользователей»). После этого сайт начнёт считать очки.</div>';
+    const list = users.filter(x => x.activity && x.activity.score > 0).sort((a, b) => b.activity.score - a.activity.score || b.activity.days - a.activity.days || String(b.activity.last).localeCompare(String(a.activity.last)));
+    const medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
+    return '<div class="adm-bar"><label class="field">С<input type="date" id="cFrom" value="' + esc(from) + '" max="' + esc(to) + '"></label>' +
+      '<label class="field">По<input type="date" id="cTo" value="' + esc(to) + '" min="' + esc(from) + '"></label>' +
+      '<span class="adm-ranges"><button class="btn ghost sm" data-range="7">7 дней</button><button class="btn ghost sm" data-range="30">30 дней</button></span></div>' +
+      '<p class="adm-rule">Очки: <b>+10</b> за каждый активный день (вход на сайт), <b>+5</b> за собранный промпт (до 5 в день), <b>+2</b> за сохранённый в кабинет (до 3 в день). Повторные заходы и перезагрузки не добавляют очков.</p>' +
+      (list.length ? '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Место</th><th>Участник</th><th>Очки</th><th>Активных дней</th><th>Промптов</th><th>Сохранено</th><th>Последняя активность</th></tr></thead><tbody>' +
+        list.map((x, i) => '<tr class="' + (i < 3 ? 'adm-top' : '') + '"><td class="adm-rank">' + medal(i) + '</td><td>' + userCell(x) + '</td><td><b class="adm-score">' + x.activity.score + '</b></td><td>' + x.activity.days + '</td><td>' + x.activity.done + '</td><td>' + x.activity.saves + '</td><td title="' + esc(full(x.activity.last)) + '">' + esc(ago(x.activity.last)) + '</td></tr>').join('') +
+        '</tbody></table></div>' : '<div class="empty-state">За этот период ещё нет активности. Очки начнут копиться, когда пользователи будут заходить и собирать промпты.</div>');
+  }
+  function userCell(x) {
+    return '<span class="adm-user">' + (x.avatar ? '<img src="' + esc(x.avatar) + '" alt="" referrerpolicy="no-referrer">' : '<span class="adm-ini">' + esc(Site.initials(x.name)) + '</span>') +
+      '<span><b>' + esc(x.name) + '</b><small>' + esc(x.login || '') + '</small></span></span>';
   }
   function stat(v, l) { return '<div class="adm-stat"><b>' + esc(String(v)) + '</b><span>' + esc(l) + '</span></div>'; }
   function opt(v, l) { return '<option value="' + v + '"' + (sort === v ? ' selected' : '') + '>' + l + '</option>'; }

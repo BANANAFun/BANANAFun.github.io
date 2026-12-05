@@ -652,3 +652,12 @@ img.ava { object-fit: cover; display: block; }
 .adm-pill.telegram { background: #E3F0FF; color: #0B5CAD; }
 :root[data-theme="dark"] .adm-pill.telegram { background: #12304F; color: #9CCBFF; }
 .adm-empty { text-align: center; color: var(--mute); padding: 30px !important; }
+
+.adm-tabs { margin: 4px 0 18px; }
+.adm-ranges { display: flex; gap: 8px; align-self: flex-end; }
+.adm-bar .field { flex-direction: column; }
+.adm-rule { color: var(--mute); font-size: 14px; margin: 0 0 14px; }
+.adm-note { margin-bottom: 14px; background: var(--picked); border-color: transparent; }
+.adm-rank { font: 800 20px var(--font-head); width: 60px; }
+.adm-score { font: 800 18px var(--font-head); }
+.adm-top td { background: color-mix(in srgb, var(--marker) 14%, transparent); }
