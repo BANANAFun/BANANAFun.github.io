@@ -9,6 +9,8 @@ window.SITE_CONFIG = {
   TELEGRAM_BOT: 'slider_kz_bot',
   // Ключ Cloudflare Turnstile (капча «Я не робот»). Пусто — простая встроенная проверка. См. README.
   TURNSTILE_SITE_KEY: '',
+  // Публичный Site Key hCaptcha (капча включена в Supabase: Authentication → Attack Protection)
+  HCAPTCHA_SITE_KEY: '97bc9f56-137a-4ad8-9d36-db70125ecaa6',
   // Контакты на главной (пустые не показываются)
   CONTACTS: {
     telegram: 'BANAN4UN',   // автор, по всем вопросам (имя без @)

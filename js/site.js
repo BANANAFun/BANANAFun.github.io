@@ -108,7 +108,7 @@
     modal.className = 'modal-back';
     modal.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="x" type="button" aria-label="Закрыть">×</button>' +
       '<h2 id="authTitle">' + T.h + '</h2><p class="sub">' + esc(T.sub) + '</p>' + (mode !== 'newpass' ? demo : '') +
-      '<form novalidate>' + T.body.replace('{{ROBOT}}', robotHtml()) + '<div class="form-msg" role="alert"></div></form>' +
+      '<form novalidate>' + T.body.replace('{{ROBOT}}', robotHtml(true)) + '<div class="form-msg" role="alert"></div></form>' +
       (T.foot ? '<div class="switch">' + T.foot + '</div>' : '') + '</div>';
     document.body.appendChild(modal);
     const form = modal.querySelector('form'), msg = modal.querySelector('.form-msg');
@@ -116,7 +116,7 @@
     modal.addEventListener('mousedown', e => { if (e.target === modal) closeAuth(); });
     modal.querySelector('.x').addEventListener('click', () => closeAuth());
     modal.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { const p = pending; pending = null; openAuth(b.dataset.go); pending = p; }));
-    const robot = setupRobot(modal);
+    const robot = setupRobot(modal, true);
     const tgBox = modal.querySelector('#tgLogin');
     if (tgBox) {
       global.onTelegramAuth = async tgUser => {
@@ -171,8 +171,10 @@
    * С ключом Cloudflare Turnstile (SITE_CONFIG.TURNSTILE_SITE_KEY) — настоящая капча, токен проверяет Supabase.
    * Без ключа — встроенная проверка: галочка, скрытое поле-ловушка для ботов и минимальное время заполнения. */
   const TS_KEY = (global.SITE_CONFIG || {}).TURNSTILE_SITE_KEY;
-  function robotHtml() {
-    if (TS_KEY) return '<div class="ts-box" id="tsBox"></div>';
+  const HC_KEY = (global.SITE_CONFIG || {}).HCAPTCHA_SITE_KEY;
+  function robotHtml(captcha) {
+    if (captcha && HC_KEY) return '<div class="ts-box" id="hcBox"></div>';
+    if (captcha && TS_KEY) return '<div class="ts-box" id="tsBox"></div>';
     return '<input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<button type="button" class="robot" id="robotBtn" role="checkbox" aria-checked="false">' +
       '<span class="rb"><i></i></span><span class="rt">Я не робот</span><span class="rl">Проверка<br>Слайдер</span></button>';
@@ -188,7 +190,31 @@
     });
     return loadTurnstile.p;
   }
-  function setupRobot(root) {
+  function loadHcaptcha() {
+    if (global.hcaptcha) return Promise.resolve(global.hcaptcha);
+    if (loadHcaptcha.p) return loadHcaptcha.p;
+    loadHcaptcha.p = new Promise((res, rej) => {
+      global.__hcLoaded = () => res(global.hcaptcha);
+      const sc = document.createElement('script');
+      sc.src = 'https://js.hcaptcha.com/1/api.js?render=explicit&hl=ru&onload=__hcLoaded';
+      sc.async = true; sc.onerror = () => { loadHcaptcha.p = null; rej(new Error('hCaptcha не загрузилась')); };
+      document.head.appendChild(sc);
+    });
+    return loadHcaptcha.p;
+  }
+  function darkNow() {
+    const t = document.documentElement.dataset.theme;
+    return t === 'dark' || (t !== 'light' && !!(global.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches));
+  }
+  function setupRobot(root, captcha) {
+    const hc = captcha && root.querySelector('#hcBox');
+    if (hc) {
+      let token = '', wid = null;
+      loadHcaptcha().then(h => {
+        wid = h.render(hc, { sitekey: HC_KEY, theme: darkNow() ? 'dark' : 'light', callback: v => { token = v; }, 'expired-callback': () => { token = ''; }, 'error-callback': () => { token = ''; } });
+      }).catch(() => { hc.textContent = 'Не удалось загрузить проверку hCaptcha. Обновите страницу или отключите блокировщик рекламы.'; });
+      return { ok: () => !!token, token: () => token, reset: () => { token = ''; if (global.hcaptcha && wid !== null) global.hcaptcha.reset(wid); } };
+    }
     const ts = root.querySelector('#tsBox');
     if (ts) {
       let token = '', wid = null;
@@ -258,11 +284,11 @@
     g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'hgTitle');
     g.innerHTML = '<div class="hg-card"><span class="logo-mark hg-logo" aria-hidden="true"></span>' +
       '<h2 id="hgTitle">' + (again ? 'Вы ещё здесь?' : 'Добро пожаловать в Слайдер') + '</h2>' +
-      '<p>' + (again ? 'Прошло 10 минут — подтвердите, что вы человек. Ваши ответы сохранены.' : 'Подтвердите, что вы человек, чтобы продолжить.') + '</p>' + robotHtml() +
+      '<p>' + (again ? 'Прошло 10 минут — подтвердите, что вы человек. Ваши ответы сохранены.' : 'Подтвердите, что вы человек, чтобы продолжить.') + '</p>' + robotHtml(false) +
       '<div class="form-msg err" role="alert"></div><a class="hg-rules" href="rules.html">Правила и конфиденциальность</a></div>';
     document.body.appendChild(g);
     document.documentElement.classList.add('gated');
-    const robot = setupRobot(g);
+    const robot = setupRobot(g, false);
     const msg = g.querySelector('.form-msg');
     const done = () => {
       try { sessionStorage.setItem('sl.humanAt', String(Date.now())); } catch (e) { /* ignore */ }
