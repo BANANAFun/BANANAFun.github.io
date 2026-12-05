@@ -269,9 +269,20 @@
       [/bucket not found/i, 'Хранилище аватарок ещё не настроено в Supabase'],
       [/row-level security|violates.*policy|unauthorized/i, 'Нет доступа к хранилищу аватарок — проверьте настройки Supabase'],
       [/payload too large|exceeded the maximum/i, 'Картинка слишком большая'],
-      [/captcha/i, 'Проверка «Я не робот» не пройдена, попробуйте ещё раз']
+      [/captcha/i, null]
     ];
-    for (const [re, t] of map) if (re.test(m)) return t;
+    for (const [re, t] of map) if (re.test(m)) {
+      if (t !== null) return t;
+      const why = (m.match(/\(([^)]+)\)/) || [])[1] || '';
+      const human = {
+        'invalid-input-response': 'ответ капчи не подходит к секретному ключу в Supabase (ключи от разных аккаунтов hCaptcha?)',
+        'invalid-or-already-seen-response': 'капча уже использована — пройдите её ещё раз',
+        'sitekey-secret-mismatch': 'Site Key и секретный ключ от разных аккаунтов hCaptcha',
+        'invalid-input-secret': 'неверный секретный ключ hCaptcha в Supabase',
+        'missing-input-response': 'капча не пройдена'
+      }[why];
+      return 'Проверка капчи не пройдена' + (human ? ': ' + human : '') + (why ? ' [' + why + ']' : '');
+    }
     return m;
   }
 
