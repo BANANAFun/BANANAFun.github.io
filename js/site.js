@@ -381,5 +381,28 @@
     if (inApp || standalone()) document.querySelectorAll('[data-install]').forEach(el => { el.hidden = true; });
   })();
 
+  /* ---------- режим приложения: нижняя панель вкладок ---------- */
+  if (document.documentElement.classList.contains('app-mode')) {
+    const I = {
+      home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path>',
+      prompts: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path>',
+      game: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"></rect><path d="M7.5 10.5v4M5.5 12.5h4"></path><circle cx="15.5" cy="11.5" r="1"></circle><circle cx="17.5" cy="13.8" r="1"></circle>',
+      account: '<circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path>'
+    };
+    const tabs = [['index.html', 'Главная', 'home', 'home'], ['prompts.html', 'Промпты', 'prompts', 'prompts'], ['index.html#game', 'Игра', 'game', 'game'], ['account.html', 'Кабинет', 'account', 'account']];
+    const onGame = page === 'home' && location.hash === '#game';
+    const bar = document.createElement('nav');
+    bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Разделы');
+    bar.innerHTML = tabs.map(t => {
+      const on = t[2] === 'game' ? onGame : (t[2] === page && !onGame);
+      return '<a href="' + t[0] + '"' + (on ? ' class="on" aria-current="page"' : '') + '><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[t[3]] + '</svg><span>' + t[1] + '</span></a>';
+    }).join('');
+    document.body.appendChild(bar);
+    addEventListener('hashchange', () => {
+      const g = location.hash === '#game';
+      bar.querySelectorAll('a').forEach((a, i) => a.classList.toggle('on', i === 2 ? g : (tabs[i][2] === page && !g)));
+    });
+  }
+
   global.Site = { toast, openAuth, requireAuth, esc, initials, installApp };
 })(window);
