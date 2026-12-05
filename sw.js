@@ -1,8 +1,8 @@
 /* Сервис-воркер приложения «Слайдер»: быстрый запуск и работа страниц при плохом интернете.
  * Страницы — сначала из сети (всегда свежие), при ошибке — из кэша. Скрипты, стили, иконки — из кэша с обновлением в фоне.
  * Запросы к Supabase, Telegram, hCaptcha и другим сайтам не кэшируются. */
-const CACHE = 'slider-v2';
-const CORE = ['./', './index.html', './prompts.html', './account.html', './rules.html', './css/site.css', './js/config.js', './js/auth.js', './js/site.js', './js/anim.js', './js/wizard-data.js', './js/wizard.js', './js/account.js', './js/game.js', './icons/icon-192.png', './img/tg-qr.png'];
+const CACHE = 'slider-v3';
+const CORE = ['./', './index.html', './prompts.html', './account.html', './rules.html', './css/site.css', './js/config.js', './js/auth.js', './js/site.js', './js/anim.js', './js/wizard-data.js', './js/wizard.js', './js/account.js', './js/game.js', './js/vendor/supabase-2.45.4.min.js', './icons/icon-192.png', './img/tg-qr.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

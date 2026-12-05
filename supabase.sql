@@ -74,3 +74,32 @@ begin
 end $$;
 drop trigger if exists activity_guard on public.activity;
 create trigger activity_guard before insert on public.activity for each row execute function public.activity_guard();
+-- ===== Усиление безопасности (аудит). Можно выполнять повторно. =====
+-- Служебные функции нельзя вызывать через API
+revoke execute on function public.activity_guard() from public, anon, authenticated;
+do $$ begin
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'rls_auto_enable') then
+    execute 'revoke execute on function public.rls_auto_enable() from public, anon, authenticated';
+  end if;
+end $$;
+
+-- Предел размера сохраняемых данных (защита от забивания базы)
+alter table public.items drop constraint if exists items_size_limit;
+alter table public.items add constraint items_size_limit check (pg_column_size(data) < 262144 and char_length(title) <= 300);
+alter table public.activity drop constraint if exists activity_meta_limit;
+alter table public.activity add constraint activity_meta_limit check (pg_column_size(meta) < 2048);
+
+-- Быстрые проверки доступа: auth.uid() вычисляется один раз на запрос
+drop policy if exists "own items select" on public.items;
+drop policy if exists "own items insert" on public.items;
+drop policy if exists "own items update" on public.items;
+drop policy if exists "own items delete" on public.items;
+create policy "own items select" on public.items for select to authenticated using ((select auth.uid()) = user_id);
+create policy "own items insert" on public.items for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "own items update" on public.items for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "own items delete" on public.items for delete to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "activity insert own" on public.activity;
+drop policy if exists "activity select own" on public.activity;
+create policy "activity insert own" on public.activity for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "activity select own" on public.activity for select to authenticated using ((select auth.uid()) = user_id);
+create index if not exists activity_user on public.activity (user_id);

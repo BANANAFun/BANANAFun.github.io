@@ -129,9 +129,9 @@
     box.innerHTML = items.map(it => {
       const date = new Date(it.updated_at || it.created_at).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       return '<div class="item"><div class="ic">💬</div><div class="tx"><b>' + esc(it.title) + '</b><span>Промпт · ' + date + '</span></div>' +
-        '<div class="ac"><button class="btn ghost sm" data-copy="' + it.id + '">Копировать</button>' +
+        '<div class="ac"><button class="btn ghost sm" data-copy="' + esc(it.id) + '">Копировать</button>' +
         '<a class="btn ghost sm" href="prompts.html?id=' + encodeURIComponent(it.id) + '">Открыть</a>' +
-        '<button class="btn danger sm" data-del="' + it.id + '" aria-label="Удалить">Удалить</button></div></div>';
+        '<button class="btn danger sm" data-del="' + esc(it.id) + '" aria-label="Удалить">Удалить</button></div></div>';
     }).join('');
     box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
       if (!confirm('Удалить безвозвратно?')) return;

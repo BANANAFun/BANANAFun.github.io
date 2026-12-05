@@ -6,7 +6,7 @@
   'use strict';
   const cfg = global.SITE_CONFIG || {};
   const MODE = cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? 'supabase' : 'local';
-  const SB_SRC = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+  const SB_SRC = 'js/vendor/supabase-2.45.4.min.js';  // своя копия официального пакета npm (не зависим от чужих CDN)
   const listeners = [];
   let user = null, sb = null, readyResolve;
   const ready = new Promise(r => { readyResolve = r; });
