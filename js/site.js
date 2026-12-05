@@ -49,6 +49,7 @@
 
   function renderUser(u) {
     const box = document.getElementById('headerRight');
+    setTimeout(() => ensureInstallBtn(), 0);
     if (!u) {
       box.innerHTML = themeBtnHtml() + '<button class="btn ghost sm" data-auth="login">Войти</button><button class="btn primary sm" data-auth="signup">Регистрация</button>';
       return;
@@ -317,5 +318,58 @@
   global.Auth.onChange(u => {
     if (u) global.Auth.track('visit'); renderUser(u); if (menu) { menu.remove(); menu = null; } if (u && modal && pending) closeAuth(); });
 
-  global.Site = { toast, openAuth, requireAuth, esc, initials };
+  /* ---------- приложение (PWA): установка и офлайн-кэш ---------- */
+  const standalone = () => (global.matchMedia && matchMedia('(display-mode: standalone)').matches) || global.navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferredInstall = null;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+  function ensureInstallBtn() {
+    if (!deferredInstall || standalone() || document.getElementById('installBtn')) { refreshInstallUi(); return; }
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'installBtn'; b.className = 'theme-btn install-btn'; b.title = 'Установить приложение'; b.setAttribute('aria-label', 'Установить приложение');
+    b.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>';
+    const box = document.getElementById('headerRight'); if (box) box.prepend(b);
+    refreshInstallUi();
+  }
+  function refreshInstallUi() {
+    const show = !standalone();
+    document.querySelectorAll('[data-install]').forEach(el => { el.hidden = !show; });
+    const hb = document.getElementById('installBtn');
+    if (hb) hb.hidden = !(show && deferredInstall);
+  }
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredInstall = e;
+    ensureInstallBtn();
+  });
+  addEventListener('appinstalled', () => { deferredInstall = null; toast('Приложение установлено'); refreshInstallUi(); });
+  async function installApp() {
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      const r = await deferredInstall.userChoice.catch(() => null);
+      deferredInstall = null; refreshInstallUi();
+      if (r && r.outcome === 'accepted') toast('Устанавливаем…');
+      return;
+    }
+    showInstallHelp();
+  }
+  function showInstallHelp() {
+    closeAuth(true);
+    const steps = isIOS
+      ? '<li>Откройте сайт в <b>Safari</b>.</li><li>Нажмите кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх) внизу экрана.</li><li>Выберите <b>«На экран „Домой“»</b> → <b>«Добавить»</b>.</li>'
+      : '<li>Откройте сайт в <b>Chrome</b>, <b>Edge</b> или <b>Яндекс Браузере</b>.</li><li>Нажмите меню <b>⋮</b> (три точки).</li><li>Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.</li>';
+    modal = document.createElement('div');
+    modal.className = 'modal-back';
+    modal.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="instTitle"><button class="x" type="button" aria-label="Закрыть">×</button>' +
+      '<h2 id="instTitle">Установить приложение</h2><p class="sub">Иконка «Слайдер» появится на главном экране — открывается как обычное приложение.</p>' +
+      '<ol class="inst-steps">' + steps + '</ol></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('mousedown', e => { if (e.target === modal) closeAuth(true); });
+    modal.querySelector('.x').addEventListener('click', () => closeAuth(true));
+  }
+  document.addEventListener('click', e => { if (e.target.closest('#installBtn, [data-install-btn]')) { e.preventDefault(); installApp(); } });
+  refreshInstallUi();
+
+  global.Site = { toast, openAuth, requireAuth, esc, initials, installApp };
 })(window);

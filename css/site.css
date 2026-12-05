@@ -665,3 +665,14 @@ img.ava { object-fit: cover; display: block; }
 .tg-link { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
 .tg-link p { margin: 0; }
 .tg-linked { color: var(--ok) !important; }
+
+/* приложение */
+.install-btn { color: var(--accent); }
+.app-card { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; background: var(--panel); border: 2px solid var(--ink); border-radius: 24px; padding: clamp(22px, 4vw, 36px); box-shadow: 8px 8px 0 var(--marker); }
+.app-ico img { width: 96px; height: 96px; border-radius: 24px; display: block; }
+.app-text { flex: 1 1 320px; min-width: 0; }
+.app-text h2 { font-size: clamp(24px, 3vw, 32px); margin-bottom: 8px; }
+.app-text p { margin: 0; color: var(--mute); }
+.app-text .kicker { margin-bottom: 8px; }
+.inst-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; line-height: 1.5; }
+@media (display-mode: standalone) { .site-header { padding-top: env(safe-area-inset-top); height: calc(64px + env(safe-area-inset-top)); } }
