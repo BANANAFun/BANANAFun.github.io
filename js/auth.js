@@ -342,15 +342,17 @@
     signUp, signIn, signInGoogle, signInTelegram, linkTelegram, signOut, setAvatar,
     // Записывает действие пользователя (для статистики и розыгрышей). Ошибки молча игнорируются.
     async track(kind, meta) {
+      const track = this.track;
       try {
         if (MODE !== 'supabase' || !sb || !user) return;
+        const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Almaty' });
+        const key = 'sl.visit.' + user.id;
         if (kind === 'visit') {
-          const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Almaty' });
-          const key = 'sl.visit.' + user.id;
-          if (ls.get(key, '') === day) return;
-          ls.set(key, day);
+          if (ls.get(key, '') === day || track.busy) return;
+          track.busy = true;
         }
-        await sb.from('activity').insert({ kind, meta: meta || {} });
+        const { error } = await sb.from('activity').insert({ kind, meta: meta || {} });
+        if (kind === 'visit') { track.busy = false; if (!error) ls.set(key, day); }
       } catch (e) { /* таблицы может не быть — не мешаем работе сайта */ }
     },
     async accessToken() { if (MODE !== 'supabase' || !sb) return null; const { data } = await sb.auth.getSession(); return data.session ? data.session.access_token : null; },
