@@ -45,7 +45,9 @@
     if (heroText) { heroText.style.transform = 'translateY(' + (y * 0.25).toFixed(1) + 'px)'; heroText.style.opacity = String(Math.max(0, 1 - k * 1.6)); }
     if (blobs) blobs.style.transform = 'translateY(' + (y * 0.4).toFixed(1) + 'px)';
   }
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onParallax); } }, { passive: true });
+  // На телефонах параллакс отключён: на iPhone и слабых Android он даёт рывки при прокрутке.
+  const light = window.matchMedia && (matchMedia('(hover: none)').matches || matchMedia('(max-width: 900px)').matches);
+  if (!light) addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onParallax); } }, { passive: true });
 
   // Появление при прокрутке (с задержкой по очереди внутри группы)
   const SEL = '.section .section-head, .game, .section .feature, .section .type, .step-card, .ai-card, .cmp, .checklist li, .faq details, .banner, .alt-ai, .section .cta, .contact';

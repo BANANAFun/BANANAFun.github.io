@@ -676,3 +676,65 @@ img.ava { object-fit: cover; display: block; }
 .app-text .kicker { margin-bottom: 8px; }
 .inst-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; line-height: 1.5; }
 @media (display-mode: standalone) { .site-header { padding-top: env(safe-area-inset-top); height: calc(64px + env(safe-area-inset-top)); } }
+
+/* =====================================================================
+   Телефоны (Android / iPhone): без зума при вводе, без «залипания» hover,
+   лёгкие анимации, безопасные зоны, запасные цвета для старых iOS.
+   ===================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, label, summary, .opt, .type, .contact, .theme-btn, .robot { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* iPhone приближает страницу, если шрифт поля меньше 16px */
+@media (hover: none), (pointer: coarse), (max-width: 900px) {
+  input, select, textarea, .field input, .field select, .field textarea, .input { font-size: 16px !important; }
+}
+
+/* Эффекты наведения — только там, где есть мышь (на телефоне после касания карточки «залипали») */
+@media (hover: none) {
+  .btn:hover, .tool:hover, .type:hover, .feature:hover, .step-card:hover, .ai-card:hover, .checklist li:hover,
+  .contact:hover, .qr-card:hover, .opt:hover, .theme-btn:hover svg { transform: none !important; box-shadow: inherit; }
+  .type:hover .em, .feature:hover .ic { animation: none !important; }
+  .btn:active, .opt:active, .type:active, .contact:active { transform: scale(.98); }
+}
+
+/* Лёгкие анимации на телефонах: без размытия и тяжёлых теней (они тормозят) */
+@media (hover: none), (max-width: 900px) {
+  .js-anim .reveal { filter: none !important; transform: translateY(18px); transition-duration: .55s; }
+  .js-anim .reveal.in { transform: none; }
+  .words .w { filter: none !important; transform: translateY(.25em); transition-duration: .6s; }
+  .chat-mock { animation: none; transform: none; }
+  .chip { animation-duration: 8s; }
+  .modal { animation: fade .2s ease-out; }
+  .site-header { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+  .human-gate { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+  .modal-back { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* Окна на маленьком экране прокручиваются (клавиатура не перекрывает кнопку) */
+.modal-back { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+@media (max-height: 760px), (max-width: 560px) {
+  .modal-back { align-items: start; place-items: start center; padding: max(16px, env(safe-area-inset-top)) 12px 24px; }
+  .modal { padding: 22px 18px; border-radius: 18px; }
+}
+
+/* Безопасные зоны iPhone (чёлка, полоска «домой») */
+.toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
+.site-footer { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
+.human-gate { padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+@supports (height: 100svh) { @media (max-width: 560px) { .g-stage { height: min(520px, 62svh); } } }
+
+/* Запасные цвета для браузеров без color-mix (iOS 15–16.1, старые Android) */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .site-header { background: var(--bg); }
+  .human-gate { background: var(--bg); }
+  .modal-back { background: rgba(10, 12, 22, .55); }
+  .field input:focus, .field select:focus, .field textarea:focus, .input:focus { box-shadow: 0 0 0 3px rgba(35, 64, 232, .2); }
+  .opt:hover { border-color: var(--accent); }
+  .adm-top td { background: rgba(255, 225, 92, .14); }
+  .file-tip, .tip { border-color: var(--line); }
+}
+@media (hover: none), (max-width: 900px) {
+  @keyframes qInY { from { opacity: 0; transform: translateY(12px); } }
+  .wiz-main > * { animation-name: qInY; animation-duration: .35s; }
+  body { overflow-x: hidden; }
+}
