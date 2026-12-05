@@ -12,10 +12,13 @@
   header.innerHTML = '<div class="container">' +
     '<a class="logo-link" href="index.html"><span class="logo-mark" aria-hidden="true"></span>Слайдер</a>' +
     '<nav class="nav" id="siteNav">' + NAV.map(n => '<a href="' + n[0] + '"' + (n[2] === page ? ' class="on" aria-current="page"' : '') + '>' + n[1] + '</a>').join('') + '</nav>' +
+    (global.I18N ? '<label class="lang-pick"><span class="sr">Язык</span><select id="langPick" aria-label="Язык" data-no-i18n>' + Object.keys(global.I18N.LANGS).map(k => '<option value="' + k + '"' + (k === global.I18N.lang ? ' selected' : '') + '>' + global.I18N.LANGS[k] + '</option>').join('') + '</select></label>' : '') +
     '<div class="header-right" id="headerRight"></div>' +
     '<button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>' +
     '</div>';
   document.body.prepend(header);
+  const lp = document.getElementById('langPick');
+  if (lp) lp.addEventListener('change', () => global.I18N.set(lp.value));
   document.getElementById('burger').addEventListener('click', e => {
     const nav = document.getElementById('siteNav');
     nav.classList.toggle('open');
@@ -131,7 +134,7 @@
       sc.setAttribute('data-size', 'large');
       sc.setAttribute('data-radius', '10');
       sc.setAttribute('data-userpic', 'false');
-      sc.setAttribute('data-lang', 'ru');
+      sc.setAttribute('data-lang', (global.I18N && global.I18N.lang === 'en') ? 'en' : 'ru');
       sc.setAttribute('data-request-access', 'write');
       sc.setAttribute('data-onauth', 'onTelegramAuth(user)');
       tgBox.appendChild(sc);
@@ -197,7 +200,7 @@
     loadHcaptcha.p = new Promise((res, rej) => {
       global.__hcLoaded = () => res(global.hcaptcha);
       const sc = document.createElement('script');
-      sc.src = 'https://js.hcaptcha.com/1/api.js?render=explicit&hl=ru&onload=__hcLoaded';
+      sc.src = 'https://js.hcaptcha.com/1/api.js?render=explicit&hl=' + ((global.I18N && global.I18N.lang === 'en') ? 'en' : (global.I18N && global.I18N.lang === 'kz') ? 'kk' : 'ru') + '&onload=__hcLoaded';
       sc.async = true; sc.onerror = () => { loadHcaptcha.p = null; rej(new Error('hCaptcha не загрузилась')); };
       document.head.appendChild(sc);
     });

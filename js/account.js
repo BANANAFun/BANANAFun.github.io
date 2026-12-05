@@ -11,7 +11,7 @@
   }
 
   function render(u) {
-    const since = u.created ? new Date(u.created).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const since = u.created ? (window.I18N ? window.I18N.date(u.created) : new Date(u.created).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })) : '';
     root.innerHTML =
       '<div class="page-head"><h1>Привет, ' + esc(u.name.split(' ')[0]) + '!</h1><p>Здесь ваши сохранённые промпты и настройки аккаунта.</p></div>' +
       (Auth.mode === 'local' ? '<div class="demo-note">Демо-режим: аккаунт и данные хранятся только в этом браузере. Чтобы входить с любого устройства, владелец сайта подключает Supabase (см. README).</div>' : '') +
@@ -20,7 +20,7 @@
         '<div class="ava-wrap">' + (u.avatar ? '<img class="ava-lg" src="' + esc(u.avatar) + '" alt="Ваша аватарка" referrerpolicy="no-referrer">' : '<div class="ava-lg">' + esc(Site.initials(u.name)) + '</div>') + '</div>' +
         '<div class="ava-actions" id="avaActions"><label class="btn ghost sm file-btn">Сменить фото<input type="file" id="avaInput" accept="image/png,image/jpeg,image/webp,image/gif"></label>' +
         (u.customAvatar ? '<button type="button" class="link" id="avaRemove">Удалить фото</button>' : '') + '</div>' +
-        '<div><b style="font-size:18px">' + esc(u.name) + '</b><div class="em">' + esc(u.email) + '</div>' + (since ? '<div class="em">С нами с ' + since + '</div>' : '') + '</div>' +
+        '<div><b style="font-size:18px" data-no-i18n>' + esc(u.name) + '</b><div class="em">' + esc(u.email) + '</div>' + (since ? '<div class="em">С нами с ' + since + '</div>' : '') + '</div>' +
         '<form id="nameForm" class="profile"><label class="field">Имя<input name="name" value="' + esc(u.name) + '" required></label>' +
         '<button class="btn ghost sm" type="submit">Сохранить имя</button><div class="form-msg" id="nameMsg"></div></form>' +
         (u.provider === 'telegram' ? '<p class="em">Вход через Telegram — пароль не нужен.</p>' : '<details><summary style="cursor:pointer;font-weight:600">Сменить пароль</summary><form id="passForm" class="profile" style="margin-top:12px">' +
@@ -127,7 +127,7 @@
       return;
     }
     box.innerHTML = items.map(it => {
-      const date = new Date(it.updated_at || it.created_at).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const date = (window.I18N ? window.I18N.date(it.updated_at || it.created_at, true) : new Date(it.updated_at || it.created_at).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
       return '<div class="item"><div class="ic">💬</div><div class="tx"><b>' + esc(it.title) + '</b><span>Промпт · ' + date + '</span></div>' +
         '<div class="ac"><button class="btn ghost sm" data-copy="' + esc(it.id) + '">Копировать</button>' +
         '<a class="btn ghost sm" href="prompts.html?id=' + encodeURIComponent(it.id) + '">Открыть</a>' +

@@ -761,3 +761,11 @@ html.app-mode .nav, html.app-mode .burger, html.app-mode .site-footer, html.app-
 html.app-mode .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 html.app-mode .hero { padding-top: 28px; }
 html.app-mode .header-right .btn.ghost { display: none; }
+
+/* переключатель языка */
+.lang-pick { margin-left: auto; display: flex; }
+.lang-pick select { height: 40px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 0 28px 0 10px; font: 600 14px var(--font); cursor: pointer; -webkit-appearance: none; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 15px) 17px, calc(100% - 10px) 17px; background-size: 5px 5px; background-repeat: no-repeat; }
+.lang-pick + .header-right { margin-left: 8px; }
+@media (hover: none), (pointer: coarse), (max-width: 900px) { .lang-pick select { font-size: 16px !important; height: 40px; padding: 0 24px 0 8px; } }
+@media (max-width: 400px) { .site-header .container { gap: 10px; } .logo-link { font-size: 17px; } }

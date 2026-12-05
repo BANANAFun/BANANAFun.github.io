@@ -26,6 +26,7 @@
   let player = { x: 0, w: 110, h: 22, target: 0 }, last = 0, spawnT = 0, elapsed = 0, keys = {}, visible = true, raf = 0;
   try { best = +localStorage.getItem('sl.game.best') || 0; } catch (e) { best = 0; }
 
+  const T = s => (window.I18N ? window.I18N.t(s) : s);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#4f46e5';
 
   function resize() {
@@ -75,7 +76,7 @@
   function spawnHoming() {
     const kind = HOMING[(Math.random() * HOMING.length) | 0];
     ctx.font = '600 ' + FS + 'px Inter, system-ui, sans-serif';
-    const w = small ? 36 : ctx.measureText(kind.t).width + 52;
+    const w = small ? 36 : ctx.measureText(T(kind.t)).width + 52;
     const minX = w / 2 + 10, maxX = W - w / 2 - 10;
     const x = minX + Math.random() * (maxX - minX);
     items.push({ k: kind, bad: true, homing: true, warn: 0.7, w, h: small ? 36 : 34, x, y: -30, vx: 0, vy: kind.vy * (1 + elapsed / 90) * (0.7 + 0.3 * S), rot: 0, t: 0 });
@@ -89,7 +90,7 @@
     const kind = r < 0.04 ? GOLD : r < badChance ? BAD[Math.random() < 0.5 ? 0 : (Math.random() * BAD.length) | 0] : GOOD[(Math.random() * GOOD.length) | 0];
     const bad = BAD.indexOf(kind) >= 0;
     ctx.font = '600 ' + FS + 'px Inter, system-ui, sans-serif';
-    const w = small ? 36 : ctx.measureText(kind.t).width + 52;
+    const w = small ? 36 : ctx.measureText(T(kind.t)).width + 52;
     const minX = w / 2 + 10, maxX = W - w / 2 - 10;
     // Только «Вода» целится в папку — один раз, ещё за кадром, и с большим промахом (честно).
     // Дальше всё падает строго вниз, ничего не сворачивает в полёте.
@@ -188,7 +189,7 @@
       ctx.fillText(it.k.e, -it.w / 2 + 12, 1);
       ctx.font = '600 ' + FS + 'px Inter, system-ui, sans-serif';
       ctx.fillStyle = it.homing ? (dark ? '#e9d5ff' : '#7e22ce') : it.bad ? '#dc2626' : it.k.gold ? '#b45309' : (dark ? '#e5e7ff' : '#1e1b4b');
-      ctx.fillText(it.k.t, -it.w / 2 + 40, 1);
+      ctx.fillText(T(it.k.t), -it.w / 2 + 40, 1);
       ctx.restore();
     });
     // игрок — ровная плашка «Моя работа»
@@ -203,7 +204,7 @@
     ctx.shadowColor = 'transparent';
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.25)'; rr(px + 0.5, top + 0.5, pw - 1, ph - 1, ph / 2 - 0.5); ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const label = small ? '📁 РАБОТА' : '📁 МОЯ РАБОТА';
+    const label = T(small ? '📁 РАБОТА' : '📁 МОЯ РАБОТА');
     let fs = small ? 11.5 : 12.5;
     ctx.font = '700 ' + fs + 'px Inter, system-ui, sans-serif';
     while (fs > 9 && ctx.measureText(label).width > pw - 14) { fs -= 0.5; ctx.font = '700 ' + fs + 'px Inter, system-ui, sans-serif'; }
