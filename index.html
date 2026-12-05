@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Onest:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=38">
+<link rel="stylesheet" href="css/site.css?v=39">
 </head>
 <body data-page="home">
 
@@ -165,11 +165,19 @@
       <div class="app-ico" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="96" height="96" loading="lazy" decoding="async"></div>
       <div class="app-text">
         <p class="kicker">Приложение</p>
-        <h2>Слайдер на главном экране</h2>
-        <p>Установите сайт как приложение: иконка на телефоне или компьютере, быстрый запуск и отдельное окно без адресной строки. Бесплатно и без магазинов приложений.</p>
+        <h2>Приложение Слайдер</h2>
+        <p>Скачайте приложение для Android или добавьте Слайдер на экран iPhone — иконка на главном экране, быстрый запуск, весь экран без адресной строки. Бесплатно.</p>
       </div>
-      <button class="btn primary lg" type="button" data-install-btn>Установить приложение</button>
+      <div class="app-actions">
+        <a class="btn primary lg" href="download/slider.apk" download="Slider.apk" id="apkBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>
+          Скачать для Android
+        </a>
+        <button class="btn ghost lg" type="button" data-install-btn id="iosBtn">Установить на iPhone</button>
+        <small class="app-meta">Android 5.0+ · 0,4 МБ · бесплатно</small>
+      </div>
     </div>
+    <p class="app-note" id="apkNote">После скачивания откройте файл <b>Slider.apk</b>. Если телефон спросит — разрешите установку из этого источника (так бывает со всеми приложениями не из Google Play). Сайт и приложение — один аккаунт.</p>
   </div>
 </section>
 
@@ -204,10 +212,10 @@
   </div>
 </section>
 
-<script src="js/config.js?v=38"></script>
-<script src="js/auth.js?v=38"></script>
-<script src="js/site.js?v=38"></script>
-<script src="js/anim.js?v=38"></script>
-<script src="js/game.js?v=38"></script>
+<script src="js/config.js?v=39"></script>
+<script src="js/auth.js?v=39"></script>
+<script src="js/site.js?v=39"></script>
+<script src="js/anim.js?v=39"></script>
+<script src="js/game.js?v=39"></script>
 </body>
 </html>

@@ -738,3 +738,9 @@ a, button, label, summary, .opt, .type, .contact, .theme-btn, .robot { -webkit-t
   .wiz-main > * { animation-name: qInY; animation-duration: .35s; }
   body { overflow-x: hidden; }
 }
+
+.app-actions { display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-width: 240px; }
+.app-actions .btn { gap: 10px; }
+.app-meta { color: var(--mute); font-size: 13px; text-align: center; }
+.app-note { margin: 14px 4px 0; color: var(--mute); font-size: 14px; max-width: 760px; }
+@media (max-width: 560px) { .app-actions { width: 100%; min-width: 0; } }

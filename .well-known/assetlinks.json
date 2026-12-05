@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.bananafun.slider",
+    "sha256_cert_fingerprints": ["D1:3D:FD:93:D9:D8:38:57:02:79:48:1C:E4:6F:05:C3:7A:D6:33:E5:18:04:29:83:C4:DB:BA:8E:62:79:C2:83"]
+  }
+}]

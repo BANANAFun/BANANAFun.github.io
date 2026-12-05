@@ -370,6 +370,16 @@
   }
   document.addEventListener('click', e => { if (e.target.closest('#installBtn, [data-install-btn]')) { e.preventDefault(); installApp(); } });
   refreshInstallUi();
+  // На iPhone прячем кнопку Android-приложения и делаем главной кнопку iPhone; на Android — наоборот.
+  (function platformButtons() {
+    const apk = document.getElementById('apkBtn'), ios = document.getElementById('iosBtn'), note = document.getElementById('apkNote');
+    const isAndroid = /android/i.test(navigator.userAgent);
+    if (isIOS && apk) { apk.hidden = true; if (note) note.hidden = true; if (ios) ios.className = 'btn primary lg'; }
+    if (isAndroid && ios) ios.hidden = true;
+    if (/source=android/.test(location.search)) { try { sessionStorage.setItem('sl.inApp', '1'); } catch (e) { /* ignore */ } }
+    let inApp = false; try { inApp = sessionStorage.getItem('sl.inApp') === '1'; } catch (e) { /* ignore */ }
+    if (inApp || standalone()) document.querySelectorAll('[data-install]').forEach(el => { el.hidden = true; });
+  })();
 
   global.Site = { toast, openAuth, requireAuth, esc, initials, installApp };
 })(window);

@@ -48,3 +48,10 @@ window.SITE_CONFIG = {
 2. В настройках функции `admin-users` выключите **Verify JWT** (токен проверяет сама функция).
 3. Откройте https://bananafun.github.io/admin.html, войдите — страница покажет **ваш ID**.
 4. Supabase → **Edge Functions** → **Secrets**: `ADMIN_USER_IDS` = этот ID (несколько — через запятую).
+
+## Android-приложение (download/slider.apk)
+
+Исходники — `android/` (Trusted Web Activity: открывает сайт на весь экран через Chrome, без Chrome — во встроенном окне).
+Ключ подписи `slider-release.keystore` и пароль хранятся у владельца, **не в репозитории**. Без этого ключа нельзя выпустить обновление, которое встанет поверх.
+Сборка: `SLIDER_KEYSTORE=путь/к/slider-release.keystore SLIDER_KEYSTORE_PASS=пароль gradle assembleRelease` в папке `android/` (нужен Android SDK, `local.properties` с `sdk.dir`).
+`.well-known/assetlinks.json` связывает приложение с сайтом (отпечаток SHA-256 ключа подписи).
