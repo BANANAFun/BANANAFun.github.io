@@ -44,7 +44,14 @@
       if (c) c.onclick = () => navigator.clipboard.writeText(j.your_id).then(() => Site.toast('ID скопирован'));
       return;
     }
-    if (!res.ok || !j.users) { msg('<h2>Ошибка</h2><p>' + esc(j.error || ('HTTP ' + res.status)) + '</p>'); return; }
+    if (!res.ok || !j.users) {
+      const raw = String(j.error || j.message || j.msg || '');
+      const hint = /jwt/i.test(raw) ? 'У функции admin-users включена проверка JWT — выключите <b>Verify JWT</b> в её настройках (вкладка Settings).'
+        : res.status === 401 ? 'Сервер не узнал ваш вход. Выйдите из аккаунта и войдите снова.'
+        : res.status >= 500 ? 'Ошибка внутри функции admin-users. Проверьте, что вставлен весь код и нажата Deploy.' : '';
+      msg('<h2>Ошибка</h2>' + (hint ? '<p>' + hint + '</p>' : '') + '<p style="font-size:13px;color:var(--mute)">Код ' + res.status + (raw ? ': ' + esc(raw.slice(0, 200)) : '') + '</p>');
+      return;
+    }
     try { localStorage.setItem('sl.isAdmin', u.id); } catch (e) { /* ignore */ }
     users = j.users; period = j.period || null; actReady = j.activityReady !== false;
     render(j.generated_at);

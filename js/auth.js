@@ -137,7 +137,16 @@
       });
     } catch (e) { throw new Error('Нет связи с сервером, проверьте интернет'); }
     const j = await res.json().catch(() => ({}));
-    if (!res.ok || !j.token_hash) throw new Error(res.status === 401 ? 'Telegram не подтвердил вход, попробуйте ещё раз' : 'Вход через Telegram пока не настроен на сервере');
+    if (!res.ok || !j.token_hash) {
+      const raw = String(j.error || j.message || j.msg || '');
+      let human;
+      if (res.status === 404) human = 'На сервере нет функции telegram-auth';
+      else if (/jwt/i.test(raw)) human = 'У функции telegram-auth включена проверка JWT — выключите Verify JWT в её настройках';
+      else if (/signature/i.test(raw)) human = 'Сервер не принял подпись Telegram — проверьте секрет TELEGRAM_BOT_TOKEN (токен бота @slider_kz_bot)';
+      else if (res.status >= 500) human = 'Ошибка на сервере при входе через Telegram';
+      else human = 'Вход через Telegram не удался';
+      throw new Error(human + ' (код ' + res.status + (raw ? ': ' + raw.slice(0, 120) : '') + ')');
+    }
     const { error } = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: 'magiclink' });
     if (error) throw new Error(ruError(error.message));
     return { user };
