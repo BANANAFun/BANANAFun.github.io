@@ -6,43 +6,64 @@
 <title>«У Батыра», СТО в Астане: кузов, мотор, ходовая, электрика</title>
 <meta name="description" content="СТО «У Батыра» в Астане, пр. Тлендиева, 24. Кузовной ремонт, двигатель, ходовая, электрика, развал-схождение. Запись через WhatsApp.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0b1520">
 <meta property="og:title" content="СТО «У Батыра», Астана">
 <meta property="og:description" content="Кузов, мотор, ходовая и электрика в одном цеху. Запись через WhatsApp.">
 <meta property="og:image" content="https://bananafun.github.io/u-batyra/img/og.jpg">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:slnt,wght@-12..0,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <p class="demo" data-i="demo">Демо-версия сайта, подготовлена для СТО «У Батыра»</p>
 
 <header class="top">
-  <a class="logo" href="#top">СТО «У&nbsp;Батыра»</a>
+  <a class="logo" href="#top"><i>СТО</i> «У&nbsp;Батыра»</a>
   <nav><a href="#raboty" data-i="n1">Работы</a><a href="#mastera" data-i="n2">Мастера</a><a href="#ceh" data-i="n3">Цех</a><a href="#kak" data-i="n4">Как найти</a></nav>
   <div class="lang" role="group" aria-label="Тіл / Язык"><button type="button" data-lang="kk" lang="kk">ҚАЗ</button><button type="button" data-lang="ru" lang="ru">РУС</button></div>
 </header>
 
 <main id="top">
 <section class="hero">
-  <img src="img/facade-m.webp" srcset="img/facade-m.webp 820w, img/facade.webp 1440w" sizes="(min-width:900px) 58vw, 100vw" alt="Здание СТО «У Батыра» на проспекте Тлендиева" width="1440" height="980" fetchpriority="high">
+  <picture><source media="(max-width:700px)" srcset="img/hall-m.webp"><img class="bg" src="img/hall.webp" alt="" width="1440" height="1000" fetchpriority="high"></picture>
   <div class="in">
-    <h1>СТО «У&nbsp;Батыра»</h1>
-    <p class="lead" data-i="lead">Кузов, мотор, ходовая и электрика в одном цеху. Проспект Тлендиева, 24, рядом с рынком «Ұлжан».</p>
-    <p class="tel"><a href="tel:+77027777638">+7 702 777 76 38</a></p>
-    <p><span id="open" class="dot"></span></p>
-    <p><a href="https://2gis.kz/astana/firm/70000001054336024/tab/reviews" target="_blank" rel="noopener"><b>4,9</b>, <span data-i="rate">203 оценки в 2ГИС</span></a></p>
-    <div class="cta"><a class="btn red" href="#zapis" data-i="cta">Записаться</a><a class="btn line" href="tel:+77027777638" data-i="call">Позвонить</a></div>
+    <h1><span class="roof" aria-hidden="true"><b>С</b><b>Т</b><b>О</b></span><span class="vh">СТО </span><span class="name">«У&nbsp;Батыра»</span></h1>
+    <div class="under">
+      <p class="lead" data-i="lead">Кузов, мотор, ходовая и электрика в одном цеху. Проспект Тлендиева, 24, рядом с рынком «Ұлжан».</p>
+      <div class="cta"><a class="btn red" href="#raboty" data-i="h1">Что с машиной?</a><a class="btn line" href="tel:+77027777638" data-i="call">Позвонить</a></div>
+      <p class="facts"><span id="open" class="dot"></span><a href="https://2gis.kz/astana/firm/70000001054336024/tab/reviews" target="_blank" rel="noopener"><b>4,9</b> · <span data-i="rate">203 оценки в 2ГИС</span></a></p>
+    </div>
   </div>
 </section>
 
 <section class="fix" id="raboty">
   <div class="wrap">
-    <h2 data-i="h1">Что делаем</h2>
-    <p class="sub" data-i="p1">Отметьте, что нужно. Список сам попадёт в сообщение WhatsApp.</p>
-    <div id="works"></div>
-    <p class="sub" data-i="price">Цена зависит от машины. Напишите в WhatsApp, и мастер её назовёт.</p>
-    <a class="btn red" href="#zapis" id="go"></a>
-    <div class="find"><label for="bq" data-i="h3">Проверьте свою марку</label><p class="sub" data-i="p3">В карточке СТО 84 марки: от Lada и Toyota до Tesla и Voyah.</p><input id="bq" autocomplete="off" placeholder="Toyota"><div id="bres" aria-live="polite"></div></div>
+    <div class="hd"><h2 data-i="h1">Что с машиной?</h2><p data-i="p1">Нажмите на точку на машине и отметьте, что нужно сделать. Список сам попадёт в сообщение WhatsApp.</p></div>
+    <div class="bay">
+      <div class="stage" id="stage">
+        <i class="post a"></i><i class="post b"></i>
+        <div class="car" id="car">
+          <svg viewBox="0 0 640 212" aria-hidden="true">
+            <g data-z="body"><path class="shell" d="M26 158C22 130 32 108 58 101L164 84C204 48 240 26 294 24L384 24C434 26 468 52 498 82L584 93C608 97 616 112 616 150L613 174L558 174A42 42 0 0 0 474 174L194 174A42 42 0 0 0 110 174L40 174C30 174 27 168 26 158Z"/><path d="M192 84C222 56 252 38 294 37L318 37V84ZM330 37L382 37C420 39 446 58 470 84H330ZM324 37V170M206 92C200 120 204 150 212 170M478 90C482 108 474 122 462 138M300 100H312M442 100H454"/></g>
+            <g data-z="cool"><path d="M46 114H58V162H46ZM46 126H58M46 138H58M46 150H58M58 158H76C90 158 84 138 98 138H186C198 138 198 126 198 118M190 104H214V118H190ZM198 104V118M206 104V118"/></g>
+            <g data-z="engine"><path d="M88 108H150V131H88ZM94 108V101H144V108M100 114V125M112 114V125M124 114V125M136 114V125M82 114H88M82 125H88"/></g>
+            <g data-z="electro"><path d="M160 98H182V112H160ZM164 98V95M178 98V95M182 106H222V164H456C468 164 462 130 480 126H590M596 104H612V122H598ZM34 116C40 110 50 110 56 108"/></g>
+            <g data-z="susp"><path d="M152 174V164L142 160L162 155L142 150L162 145L152 141V136M516 174V164L506 160L526 155L506 150L526 145L516 141V136M152 176H516M250 170V182M420 170V182"/><circle cx="152" cy="176" r="12"/><circle cx="516" cy="176" r="12"/></g>
+            <g data-z="wheels"><circle cx="152" cy="176" r="33"/><circle cx="152" cy="176" r="22"/><circle cx="516" cy="176" r="33"/><circle cx="516" cy="176" r="22"/></g>
+          </svg>
+          <i class="arm"></i>
+          <div id="dots"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div id="works" role="tabpanel"></div>
+        <p class="fine" data-i="price">Цена зависит от машины. Напишите в WhatsApp, и мастер её назовёт.</p>
+        <a class="btn red wide" href="#zapis" id="go"></a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -55,7 +76,14 @@
 
 <section class="ceh" id="ceh">
   <div class="wrap hd"><h2 data-i="h4">Внутри цеха</h2><p data-i="p4">Настоящие снимки из 2ГИС. Номера машин скрыты.</p></div>
-  <div class="wrap"><div class="reel" id="reel"></div></div>
+  <div class="reel" id="reel" tabindex="0"></div>
+</section>
+
+<section class="brand">
+  <div class="wrap">
+    <div><h2 data-i="h3">Проверьте свою марку</h2><p data-i="p3">В карточке СТО 84 марки: от Lada и Toyota до Tesla и Voyah.</p></div>
+    <div class="find"><label for="bq" data-i="bl">Марка машины</label><input id="bq" autocomplete="off" placeholder="Toyota"><div id="bres" aria-live="polite"></div></div>
+  </div>
 </section>
 
 <section class="revs" id="otzyvy">
@@ -69,7 +97,7 @@
 <section class="kak" id="kak">
   <div class="wrap">
     <div class="hd"><h2 data-i="h6">Как найти ворота</h2><p data-i="p6">Ориентируйтесь на эти четыре приметы.</p></div>
-    <figure><div class="ph"><img src="img/gate.webp" alt="Въезд в СТО: красные буквы на крыше, голубая вывеска, синие ворота" width="820" height="640" loading="lazy"><b style="left:32%;top:10%">1</b><b style="left:15%;top:27%">2</b><b style="left:28%;top:67%">3</b><b style="left:74%;top:67%">4</b></div>
+    <figure><div class="ph"><img src="img/facade.webp" alt="Здание СТО «У Батыра»: красные буквы СТО на крыше, голубая вывеска, синие ворота" width="1440" height="980" loading="lazy"><b style="left:61.5%;top:19%">1</b><b style="left:51.5%;top:30%">2</b><b style="left:59%;top:56%">3</b><b style="left:85%;top:56%">4</b></div>
       <figcaption><ol><li data-i="w1">Красные буквы СТО на крыше</li><li data-i="w2">Голубая вывеска «У Батыра»</li><li data-i="w3">Синие ворота в цех</li><li data-i="w4">Бокс «Шиномонтаж, развал-схождение»</li></ol></figcaption></figure>
     <dl>
       <div><dt data-i="adr">Адрес</dt><dd><span data-i="adrv">Проспект Нургисы Тлендиева, 24 ст1<br>Сарыаркинский район, Астана</span><small data-i="bus">Остановка «Рынок Ұлжан», 200 м</small></dd></div>
@@ -99,12 +127,12 @@
 </section>
 </main>
 
-<footer><div class="wrap"><p class="logo">СТО «У&nbsp;Батыра»</p><p data-i="foot">Это демо-версия. Данные и фото из карточки 2ГИС и с вывески СТО, декабрь 2026.</p></div></footer>
+<footer><div class="wrap"><p class="logo"><i>СТО</i> «У&nbsp;Батыра»</p><p data-i="foot">Это демо-версия. Данные и фото из карточки 2ГИС и с вывески СТО, декабрь 2026.</p></div></footer>
 
 <div class="bar"><a href="tel:+77027777638" data-i="b1">Звонок</a><a href="https://2gis.kz/astana/firm/70000001054336024" target="_blank" rel="noopener">2ГИС</a><a class="r" href="#zapis" id="barGo"></a></div>
 
 <dialog id="dlg"><img alt=""><p></p><button type="button" data-i="close">Закрыть</button></dialog>
-<script src="data.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

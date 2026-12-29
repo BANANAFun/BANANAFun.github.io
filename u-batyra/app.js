@@ -2,7 +2,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const store = {get(k,d){try{return JSON.parse(localStorage.getItem('ub_'+k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem('ub_'+k,JSON.stringify(v))}catch{}}};
 const RU = {}; $$('[data-i]').forEach(e => RU[e.dataset.i] ??= e.innerHTML);
 let lang = new URLSearchParams(location.search).get('lang') || store.get('lang','ru'); if (!T[lang]) lang = 'ru';
-let master = store.get('master',''), picks = new Set(store.get('picks',[]));
+let zone = 'body', master = store.get('master',''), picks = new Set(store.get('picks',[]));
 const t = () => T[lang], li = () => lang==='ru' ? 1 : 2;
 const ALL = [...ZONES.flatMap(z => z.s), UNKNOWN], svc = id => ALL.find(s => s[0]===id);
 picks.forEach(id => svc(id) || picks.delete(id)); if (!MASTERS.some(m => m.n===master)) master = '';
@@ -17,10 +17,14 @@ function drawOpen(){
   const n = now5(), h = n.getUTCHours(), k = h===13 ? 'lunch' : h>=9 && h<21 ? 'open' : 'closed';
   $('#open').textContent = t()[k]; $('#open').style.setProperty('--c', {open:'#4fd18b',lunch:'#ffc46b',closed:'#ff7d85'}[k]);
 }
-const box = s => `<label class="chk"><input type="checkbox" data-pick="${s[0]}" ${picks.has(s[0])?'checked':''}><span>${s[li()]}</span></label>`;
-const photo = i => { const p = PHOTOS[i], c = p[lang==='ru'?3:4]; return `<button type="button" class="pic" data-ph="${i}" aria-label="${c}"><img src="img/${p[0]}-s.webp" alt=""${p[0]==='hall'?' srcset="img/hall-s.webp 640w, img/hall.webp 1440w" sizes="(min-width:900px) 1048px, 100vw"':''} width="${p[1]*100}" height="${p[2]*100}" loading="lazy"></button>`; };
-function drawWorks(){
-  $('#works').innerHTML = ZONES.map(z => `<div class="job${z.ph?'':' np'}">${z.ph ? photo(PHOTOS.findIndex(p => p[0]===z.ph)) : ''}<div><h3>${z[lang]}</h3>${z.s.map(box).join('')}</div></div>`).join('') + `<div class="job np"><div>${box(UNKNOWN)}</div></div>`;
+function drawZone(){
+  const z = ZONES.find(z => z.id===zone);
+  $('#stage').classList.toggle('up', !!z.up);
+  $$('.car g').forEach(g => g.classList.toggle('on', g.dataset.z===zone));
+  const has = z => z.s.some(s => picks.has(s[0]));
+  $('#dots').innerHTML = ZONES.map(z => `<button type="button" data-zone="${z.id}" class="${z.id===zone?'on':''} ${has(z)?'has':''}" style="left:${z.x}%;top:${z.y}%" aria-label="${z[lang]}"></button>`).join('');
+  $('#tabs').innerHTML = ZONES.map(z => `<button type="button" role="tab" data-zone="${z.id}" aria-selected="${z.id===zone}" class="${z.id===zone?'on':''}">${z[lang]}</button>`).join('');
+  $('#works').innerHTML = [...z.s, UNKNOWN].map(s => `<label class="chk"><input type="checkbox" data-pick="${s[0]}" ${picks.has(s[0])?'checked':''}><span>${s[li()]}</span></label>`).join('');
 }
 function drawPicks(){
   store.set('picks',[...picks]); store.set('master',master);
@@ -28,12 +32,13 @@ function drawPicks(){
   $('#go').textContent = t().go(n); $('#barGo').textContent = t().n(n);
   $('#picked').innerHTML = [...picks].map(id => `<button type="button" data-drop="${id}" aria-label="${t().del}: ${svc(id)[li()]}">${svc(id)[li()]}</button>`).join('')
     + (master ? `<button type="button" data-drop="@" aria-label="${t().del}: ${master}">${t().picked}: ${master}</button>` : '') || `<p>${t().none}</p>`;
+  $$('#dots button').forEach(b => b.classList.toggle('has', ZONES.find(z => z.id===b.dataset.zone).s.some(s => picks.has(s[0]))));
   $$('#men article').forEach(a => a.classList.toggle('on', a.dataset.m===master));
 }
 function drawLists(){
   $('#men').innerHTML = MASTERS.map(m => `<article data-m="${m.n}"><h3>${m.n}<small>${m[lang]}</small></h3><div><q lang="ru">${m.q}</q><br><cite>${m.a}, ${day(m.d)}</cite></div><button type="button" data-master="${m.n}" aria-label="${t().add()}: ${m.n}">${t().add()}</button></article>`).join('');
-  $('#revs').innerHTML = REVS.map(r => `<blockquote ><p lang="${r.l||'ru'}">${r.t}</p><footer>${r.a}, ${day(r.d)}</footer></blockquote>`).join('');
-  $('#reel').innerHTML = PHOTOS.map((p,i) => ZONES.some(z => z.ph===p[0]) ? '' : `<figure>${photo(i)}<figcaption>${p[lang==='ru'?3:4]}</figcaption></figure>`).join('');
+  $('#revs').innerHTML = REVS.map(r => `<blockquote class="${r.big?'big':''}"><p lang="${r.l||'ru'}">${r.t}</p><footer>${r.a}, ${day(r.d)}</footer></blockquote>`).join('');
+  $('#reel').innerHTML = PHOTOS.map((p,i) => `<button type="button" data-ph="${i}" style="--r:${p[1]}/${p[2]}"><img src="img/${p[0]}.webp" alt="" loading="lazy"><span>${p[lang==='ru'?3:4]}</span></button>`).join('');
 }
 function drawTimes(){
   const sel = $('#fT'), keep = sel.value, n = now5(), min = $('#fD').value===iso(n) ? n.getUTCHours()+1 : 0, o = [];
@@ -52,14 +57,15 @@ function setLang(l){
   lang = l; store.set('lang',l); document.documentElement.lang = l;
   $$('[data-i]').forEach(e => e.innerHTML = l==='ru' ? RU[e.dataset.i] : KK[e.dataset.i] ?? RU[e.dataset.i]);
   $$('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang===l); b.setAttribute('aria-pressed', b.dataset.lang===l); });
-  $('#err').textContent = ''; drawOpen(); drawWorks(); drawLists(); drawPicks(); drawTimes(); drawBrand();
+  $('#err').textContent = ''; drawOpen(); drawZone(); drawLists(); drawPicks(); drawTimes(); drawBrand();
 }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.lang) setLang(d.lang);
-  else if (d.drop) { d.drop==='@' ? master = '' : picks.delete(d.drop); drawWorks(); drawPicks(); }
-  else if (d.master) { master = d.master; drawWorks(); drawPicks(); $('#zapis').scrollIntoView(); }
+  else if (d.zone) { const inTabs = b.closest('#tabs'); zone = d.zone; drawZone(); $(`${inTabs?'#tabs':'#dots'} [data-zone=${zone}]`).focus({preventScroll:true}); }
+  else if (d.drop) { d.drop==='@' ? master = '' : picks.delete(d.drop); drawZone(); drawPicks(); }
+  else if (d.master) { master = d.master; zone = MASTERS.find(m => m.n===master).z; drawZone(); drawPicks(); $('#zapis').scrollIntoView(); }
   else if (d.b) { $('#bq').value = d.b; drawBrand(); }
   else if (d.use) { $('#fC').value = d.use+' '; b.replaceWith(Object.assign(document.createElement('p'),{textContent:t().done})); }
   else if (d.ph) { const p = PHOTOS[d.ph]; $('#dlg img').src = `img/${p[0]}.webp`; $('#dlg img').alt = $('#dlg p').textContent = p[lang==='ru'?3:4]; $('#dlg').showModal(); }
