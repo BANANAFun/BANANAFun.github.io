@@ -106,7 +106,7 @@ nav a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-
 .phone svg{display:block;width:100%;height:auto}
 .phone .hand{position:absolute;top:-16px;color:var(--black);pointer-events:none}
 .phone .n1{left:-6px;transform:rotate(-6deg)}.phone .n2{right:-4px;transform:rotate(5deg)}
-.slide{display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px;margin-top:10px;color:var(--black)}
+.slide{display:flex;flex-direction:row;align-items:center;gap:12px;font-weight:700;font-size:14px;margin-top:10px;color:var(--black)}
 .slide input{flex:1;accent-color:var(--black);height:44px;cursor:pointer}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.phone{max-width:260px;margin-top:20px}}
 
@@ -157,12 +157,13 @@ th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);whit
 thead th{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 td{font:500 15px var(--f-mono);font-variant-numeric:tabular-nums}
 tbody th{font:700 16px var(--f-body)}
-td a{color:var(--wa);font:700 15px var(--f-body);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 0}
-:root[data-theme=dark] td a{color:#3ddc84}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) td a{color:#3ddc84}}
+.wai{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--wa);color:#fff;border:2px solid var(--black);transition:background-color .15s ease}
+.wai:hover{background:var(--wa-hover)}
+.wai svg{width:20px;height:20px}
+td:last-child{padding-top:4px;padding-bottom:4px;text-align:right}
 tbody tr:hover{background:light-dark(#fff8cc,#2a2715)}
 .empty{padding:20px;color:var(--muted);font-family:var(--f-body);white-space:normal}
-@media(max-width:600px){th,td{padding:10px 9px}td{font-size:14px}.scroll tbody th{position:sticky;inset-inline-start:0;background:var(--paper)}}
+@media(max-width:600px){th,td{padding:10px 6px}td{font-size:14px}tbody th{font-size:15px;white-space:normal;min-width:96px}thead th{font-size:11px;letter-spacing:.02em}.scroll tbody th{position:sticky;inset-inline-start:0;background:var(--paper)}}
 
 /* ===== Почему мы ===== */
 .why ul{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:3px solid var(--ink);border-radius:var(--r-md);overflow:hidden}
@@ -353,7 +354,7 @@ footer a{color:#fff}
     </div>
     <div class="scroll"><table>
       <caption id="cap" aria-live="polite"></caption>
-      <thead><tr><th scope="col">Модель</th><th scope="col">Экран</th><th scope="col">Батарея</th><th scope="col">Разъём</th><th scope="col"><span class="sr">Заявка</span></th></tr></thead>
+      <thead><tr><th scope="col">Модель</th><th scope="col">Экран, ₸</th><th scope="col">Батарея, ₸</th><th scope="col">Разъём, ₸</th><th scope="col"><span class="sr">Написать в WhatsApp</span></th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
   </div>
@@ -495,7 +496,9 @@ const nm=(b,n)=>(b==='Apple'?'':b+' ')+n;
 
 const tabs=document.getElementById('tabs'),tb=document.getElementById('tb'),q=document.getElementById('q'),cap=document.getElementById('cap');
 let brand='Apple';
-const row=(b,[n,a,c,d])=>'<tr><th scope="row">'+n+'</th><td>'+fmt(a)+'</td><td>'+fmt(c)+'</td><td>'+fmt(d)+'</td><td><a href="'+wa('Здравствуйте! Нужен ремонт: '+nm(b,n)+'. Подскажите цену и когда можно привезти.')+'" aria-label="Написать про '+nm(b,n)+' в WhatsApp">Написать</a></td></tr>';
+const n0=v=>nf.format(v).replace(/\s/g,'\u00a0');
+const WI='<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>';
+const row=(b,[n,a,c,d])=>'<tr><th scope="row">'+n+'</th><td>'+n0(a)+'</td><td>'+n0(c)+'</td><td>'+n0(d)+'</td><td><a class="wai" href="'+wa('Здравствуйте! Нужен ремонт: '+nm(b,n)+'. Подскажите цену и когда можно привезти.')+'" aria-label="Написать про '+nm(b,n)+' в WhatsApp" title="Написать в WhatsApp">'+WI+'</a></td></tr>';
 const draw=()=>{
  const s=q.value.trim().toLowerCase();
  const list=s?Object.entries(M).flatMap(([b,a])=>a.filter(m=>(b+' '+m[0]).toLowerCase().includes(s)).map(m=>[b,m])):M[brand].map(m=>[brand,m]);
